@@ -224,7 +224,7 @@ function importRows(d){
  });
  if(back)swapData();render();return n;
 }
-const APPV="7 (1 déc.)";
+const APPV="8 (1 déc.)";
 let bkT=null,rsPend=false,savedAt="";
 function stamp(){const el=$("#savestat");if(!el)return;const where=db?"en ligne (cloud)":window.appData?"application de bureau":"ce navigateur";el.textContent=(!db&&!window.appData&&!LSOK)?"⚠ Ce navigateur bloque l’enregistrement : tes changements seront perdus à la fermeture. Utilise l’application de bureau ou exporte ta liste.":"Version "+APPV+" · Données : "+where+(savedAt?" · enregistré à "+savedAt:"")}
 function stampSave(){const d=new Date();savedAt=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");stamp()}
@@ -4025,14 +4025,15 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  };
  try{if(!document.querySelector("#viewProg").hidden)progShow()}catch(e){}
 })();
-/* v7 : profil des utilisateurs, registre en ligne, onglet « Utilisateurs » (administration, bannissement), mise à jour automatique */
+/* v8 : profil des utilisateurs, comptes à code confidentiel (chiffrés, synchronisés), registre en ligne, onglet « Utilisateurs » (administration, bannissement, réinitialisation), mise à jour automatique */
 (function(){
- if(window.__tail25)return;window.__tail25=1;
+ if(window.__tail26)return;window.__tail26=1;
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="28256154eb";
- const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban"};
+ const BUILD="6307788422";
+ const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
+ const T0=Date.now();
  const MEM={};
  const ls={
   get(k){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return MEM[k]===undefined?null:MEM[k]},
@@ -4084,29 +4085,6 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
   o.innerHTML=`<div class="box" style="width:100%;max-width:460px;margin-top:6vh">${inner}</div>`;
   document.body.appendChild(o);lockBody(true);
   return o;
- }
- function askProfile(){
-  return new Promise(resolve=>{
-   const o=overlay("maprof",`<h2 style="margin-bottom:8px">Bienvenue dans Mes arrêts</h2>
-<p style="margin:0 0 6px">Avant de commencer, indique ton prénom et ton nom.</p>
-<p class="mute" style="margin:0 0 10px;font-size:.92rem">Ils sont enregistrés pour la personne qui t’a partagé l’application, avec la date de ta dernière visite. Tes arrêts, tes notes et ta progression restent uniquement sur cet appareil : personne d’autre ne peut les voir ni les modifier.</p>
-<form id="maprofF" novalidate>
-<label for="maprofP">Prénom</label><input id="maprofP" name="prenom" autocomplete="given-name" maxlength="60" required>
-<label for="maprofN">Nom</label><input id="maprofN" name="nom" autocomplete="family-name" maxlength="60" required>
-<p id="maprofE" role="alert" style="color:var(--r);margin:10px 0 0;min-height:1.4em"></p>
-<div class="row" style="margin-top:8px"><button class="btn" type="submit">Entrer dans l’application</button></div>
-</form>`);
-   const f=o.querySelector("#maprofF"),pi=o.querySelector("#maprofP"),ni=o.querySelector("#maprofN"),er=o.querySelector("#maprofE");
-   setTimeout(()=>{try{pi.focus()}catch(e){}},50);
-   f.onsubmit=ev=>{
-    ev.preventDefault();
-    const p=pi.value.replace(/\s+/g," ").trim(),n=ni.value.replace(/\s+/g," ").trim();
-    if(!p||!n){er.textContent="Renseigne ton prénom et ton nom pour continuer.";(p?ni:pi).focus();return}
-    const prof={id:uid(),prenom:p,nom:n,first:new Date().toISOString(),synced:0};
-    ls.set(K.prof,JSON.stringify(prof));
-    o.remove();lockBody(false);resolve(prof);
-   };
-  });
  }
  async function sync(open){
   const p=jget(K.prof);if(!p||!REG)return false;
@@ -4196,7 +4174,7 @@ ${REG?"":`<label for="maunlU">Adresse du registre (finit par /exec)</label><inpu
  }
 
  /* ---------- onglet « Utilisateurs » (visible seulement après déverrouillage) ---------- */
- let USR=null,USRB=[],USRERR="",USRAT=0,USRLOAD=false,USRQ="",USRNOTE="",BANARM="";
+ let USR=null,USRB=[],USRERR="",USRAT=0,USRLOAD=false,USRQ="",USRNOTE="",BANARM="",RSARM="";
  const fmtD=iso=>{try{return new Date(iso).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return iso}};
  const fmtDay=iso=>{try{return new Date(iso).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})}catch(e){return iso}};
  function ago(iso){
@@ -4211,8 +4189,8 @@ ${REG?"":`<label for="maunlU">Adresse du registre (finit par /exec)</label><inpu
   const m=new Map();
   list.forEach(u=>{
    const k=key(u);let p=m.get(k);
-   if(!p){p={prenom:u.prenom,nom:u.nom,devices:[],premiere:u.premiere,derniere:u.derniere,ouvertures:0,versions:new Set(),banni:false};m.set(k,p)}
-   p.devices.push(u.appareil||"?");p.ouvertures+=u.ouvertures||0;p.versions.add(u.version||"?");if(u.banni)p.banni=true;
+   if(!p){p={prenom:u.prenom,nom:u.nom,devices:[],premiere:u.premiere,derniere:u.derniere,ouvertures:0,versions:new Set(),banni:false,compte:false};m.set(k,p)}
+   p.devices.push(u.appareil||"?");p.ouvertures+=u.ouvertures||0;p.versions.add(u.version||"?");if(u.banni)p.banni=true;if(u.compte)p.compte=true;
    if(String(u.premiere)<String(p.premiere))p.premiere=u.premiere;
    if(String(u.derniere)>String(p.derniere))p.derniere=u.derniere;
   });
@@ -4220,7 +4198,7 @@ ${REG?"":`<label for="maunlU">Adresse du registre (finit par /exec)</label><inpu
  }
  function csv(list){
   const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
-  return["Prénom","Nom","Première ouverture","Dernière ouverture","Ouvertures","Version","Appareil","Banni"].map(q).join(";")+"\n"+list.map(u=>[u.prenom,u.nom,u.premiere,u.derniere,u.ouvertures,u.version,u.appareil,u.banni?"oui":""].map(q).join(";")).join("\n");
+  return["Prénom","Nom","Première ouverture","Dernière ouverture","Ouvertures","Version","Appareil","Banni","Compte protégé"].map(q).join(";")+"\n"+list.map(u=>[u.prenom,u.nom,u.premiere,u.derniere,u.ouvertures,u.version,u.appareil,u.banni?"oui":"",u.compte?"oui":""].map(q).join(";")).join("\n");
  }
  async function usrLoad(){
   const a=jget(K.adm);if(!a)return;
@@ -4244,7 +4222,20 @@ async function banDo(prenom,nom,on){
   USRNOTE=on?"Accès suspendu pour "+prenom+" "+nom+" : l’écran « Accès suspendu » s’affichera à la prochaine ouverture avec du réseau.":"Accès rendu à "+prenom+" "+nom+" : il sera effectif à la prochaine ouverture avec du réseau.";
   usrShow();
  }
- function usrShow(){
+ async function rsDo(prenom,nom){
+  const a=jget(K.adm);if(!a)return;
+  USRERR="";RSARM="";USRNOTE="Réinitialisation en cours…";usrShow();
+  let ok=false,done=false;
+  try{
+   const r=await call(a.url,{a:"acc_reset",c:a.code,p:prenom,n:nom});
+   if(r&&r.ok){ok=true;done=!!r.supprime}else USRERR=errTxt(r&&r.error);
+  }catch(e){USRERR=errTxt("")}
+  if(!ok){USRNOTE="";usrShow();return}
+  await usrLoad();
+  USRNOTE=done?"Copie en ligne de "+prenom+" "+nom+" effacée : "+prenom+" pourra créer un nouveau code. Ses données restent sur ses appareils.":"Aucune copie en ligne pour "+prenom+" "+nom+".";
+  usrShow();
+ }
+function usrShow(){
   const v=document.querySelector("#viewUsr");if(!v||v.hidden)return;
   const a=jget(K.adm);
   if(!a){v.innerHTML=`<div class="box"><h2>Utilisateurs</h2><p>Session administrateur fermée.</p></div>`;return}
@@ -4253,8 +4244,8 @@ async function banDo(prenom,nom,on){
   const q=(typeof nz==="function"?nz(USRQ):USRQ.toLowerCase()).trim();
   const shown=q?ppl.filter(p=>(typeof nz==="function"?nz(p.prenom+" "+p.nom):(p.prenom+" "+p.nom).toLowerCase()).includes(q)):ppl;
   const head=`<div class="box"><h2>Utilisateurs de l’application</h2>
-<p class="mute" style="margin:6px 0 10px;font-size:.92rem">Visible uniquement sur cette session. Chaque personne a saisi son prénom et son nom à sa première ouverture ; ses arrêts et sa progression ne sont jamais envoyés.</p>
-${USR?`<p style="margin:0 0 10px"><b>${ppl.length} personne${ppl.length>1?"s":""}</b> · ${list.length} appareil${list.length>1?"s":""} · ${act1} active${act1>1?"s":""} aujourd’hui · ${act7} sur 7 jours${USRB.length?` · <b>${USRB.length}</b> accès suspendu${USRB.length>1?"s":""}`:""}</p>`:""}
+<p class="mute" style="margin:6px 0 10px;font-size:.92rem">Visible uniquement sur cette session. Chaque personne a saisi son prénom et son nom à sa première ouverture ; ses arrêts et sa progression ne te sont jamais envoyés (une session à code n’existe en ligne que chiffrée, avec un code que tu ne connais pas).</p>
+${USR?`<p style="margin:0 0 10px"><b>${ppl.length} personne${ppl.length>1?"s":""}</b> · ${list.length} appareil${list.length>1?"s":""} · ${act1} active${act1>1?"s":""} aujourd’hui · ${act7} sur 7 jours${ppl.filter(p=>p.compte).length?` · <b>${ppl.filter(p=>p.compte).length}</b> avec un code`:""}${USRB.length?` · <b>${USRB.length}</b> accès suspendu${USRB.length>1?"s":""}`:""}</p>`:""}
 <div class="row"><button class="btn" type="button" id="usrRef" ${USRLOAD?"disabled":""}>${USRLOAD?"Chargement…":"Actualiser"}</button><button class="btn ghost" type="button" id="usrCsv" ${list.length?"":"disabled"}>Copier en CSV</button></div>
 <p id="usrMsg" role="status" class="mute" style="margin:8px 0 0;min-height:1.3em;font-size:.88rem">${USRNOTE?E(USRNOTE):USRAT?"Actualisé à "+new Date(USRAT).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+".":""}</p>
 ${USRERR?`<p role="alert" style="color:var(--r);margin:6px 0 0">${E(USRERR)}</p>`:""}
@@ -4267,7 +4258,7 @@ ${USR&&list.length>6?`<label for="usrQ">Rechercher</label><input id="usrQ" type=
    :shown.map((p,pi)=>{
      const dev=[...new Set(p.devices)].join(", "),k=key(p),isOwn=ownKey&&k===ownKey;
      const act=isOwn?"":p.banni?`<button class="btn ghost" type="button" data-un="${pi}" style="flex:none;margin-top:8px">Réintégrer</button>`:BANARM===k?`<button class="btn" type="button" data-bn="${pi}" style="flex:none;margin-top:8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : bannir ${E(p.prenom)}</button>`:`<button class="btn ghost" type="button" data-bn="${pi}" style="flex:none;margin-top:8px">Bannir…</button>`;
-     return `<div class="box" style="margin-top:10px"><div style="font:700 1.1rem 'Bricolage Grotesque',system-ui,sans-serif">${E(p.prenom)} ${E(p.nom)}${p.banni?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--r,#c0392b);border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Accès suspendu</span>`:""}</div><div style="margin-top:2px">Dernière ouverture : <b>${E(ago(p.derniere))}</b> <span class="mute">(${E(fmtD(p.derniere))})</span></div><div class="mute" style="font-size:.9rem">Première ouverture : ${E(fmtDay(p.premiere))} · ${p.ouvertures} ouverture${p.ouvertures>1?"s":""} · ${E(dev)} · version ${E([...p.versions].join(", "))}</div>${act}</div>`;
+     return `<div class="box" style="margin-top:10px"><div style="font:700 1.1rem 'Bricolage Grotesque',system-ui,sans-serif">${E(p.prenom)} ${E(p.nom)}${p.banni?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--r,#c0392b);border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Accès suspendu</span>`:""}${p.compte?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--ink);opacity:.75;border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Session à code</span>`:""}</div><div style="margin-top:2px">Dernière ouverture : <b>${E(ago(p.derniere))}</b> <span class="mute">(${E(fmtD(p.derniere))})</span></div><div class="mute" style="font-size:.9rem">Première ouverture : ${E(fmtDay(p.premiere))} · ${p.ouvertures} ouverture${p.ouvertures>1?"s":""} · ${E(dev)} · version ${E([...p.versions].join(", "))}</div>${act}${p.compte&&!isOwn?(RSARM===k?`<button class="btn" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : effacer la copie en ligne</button>`:`<button class="btn ghost" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px">Code oublié : réinitialiser…</button>`):""}</div>`;
     }).join("");
   const foot=`<div class="box" style="margin-top:10px"><p class="mute" style="margin:0 0 8px;font-size:.88rem">Version de cette application : ${E(typeof APPV!=="undefined"?APPV:"")}${WEB?" · publiée : "+E(BUILD):""}</p><button class="btn ghost" type="button" id="usrOut">Fermer la session administrateur</button></div>`;
   v.innerHTML=head+banBox+body+foot;
@@ -4278,6 +4269,11 @@ ${USR&&list.length>6?`<label for="usrQ">Rechercher</label><input id="usrQ" type=
    const x=shown[+b.dataset.bn];if(!x)return;const k=key(x);
    if(BANARM===k){banDo(x.prenom,x.nom,true);return}
    BANARM=k;usrShow();setTimeout(()=>{if(BANARM===k){BANARM="";usrShow()}},6000);
+  });
+  v.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{
+   const x=shown[+b.dataset.rs];if(!x)return;const k=key(x);
+   if(RSARM===k){rsDo(x.prenom,x.nom);return}
+   RSARM=k;usrShow();setTimeout(()=>{if(RSARM===k){RSARM="";usrShow()}},6000);
   });
   const sq=v.querySelector("#usrQ");if(sq){sq.oninput=()=>{USRQ=sq.value;const pos=sq.selectionStart;usrShow();const n=document.querySelector("#usrQ");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}}
   const cs=v.querySelector("#usrCsv");
@@ -4309,15 +4305,13 @@ ${USR&&list.length>6?`<label for="usrQ">Rechercher</label><input id="usrQ" type=
  /* ---------- version hébergée : mise à jour automatique + installation ---------- */
  function showBar(){
   if(document.querySelector("#updbar"))return;
-  const b=document.createElement("div");b.id="updbar";b.setAttribute("role","status");
-  b.style.cssText="position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:80;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:560px;margin:0 auto";
-  b.innerHTML=`<span style="flex:1 1 200px"><b>Nouvelle version disponible.</b> Tes données sont conservées.</span><button class="btn" type="button" id="updgo">Mettre à jour</button><button class="btn ghost" type="button" id="updlater">Plus tard</button>`;
-  document.body.appendChild(b);
-  b.querySelector("#updgo").onclick=async()=>{
-   try{if("serviceWorker" in navigator){const rg=await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}}catch(e){}
-   location.reload();
-  };
-  b.querySelector("#updlater").onclick=()=>b.remove();
+  const b=bar("updbar",`<span style="flex:1 1 200px"><b>Nouvelle version disponible.</b> Tes données sont conservées.</span><button class="btn" type="button" id="updgo">Mettre à jour</button><button class="btn ghost" type="button" id="updlater">Plus tard</button>`,{
+   "#updgo":async()=>{
+    try{if("serviceWorker" in navigator){const rg=await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}}catch(e){}
+    location.reload();
+   },
+   "#updlater":()=>closeBar("updbar")
+  });
  }
  let lastChk=0;
  async function checkUpdate(force){
@@ -4339,14 +4333,584 @@ ${USR&&list.length>6?`<label for="usrQ">Rechercher</label><input id="usrQ" type=
   setInterval(()=>checkUpdate(false),18e5);
  }
 
+ /* =====================================================================
+    COMPTES À CODE CONFIDENTIEL : chiffrement dans le navigateur + synchronisation
+    ===================================================================== */
+ const CRYPTO_OK=!!(window.crypto&&crypto.subtle&&window.TextEncoder&&window.Uint8Array&&window.atob);
+ const ITER=250000,MINCODE=6;
+ const KV=["arrets_act","arrets_exam","arrets_exam_ctr","arrets_exams","arrets_exams_ctr","arrets_exam_sc","arrets_today","arrets_today_ctr","arrets_td_skip","arrets_td_sel","arrets_td_lv","arrets_td_ar","arrets_ms_adm","arrets_ms_ctr","arrets_wheels","arrets_q_cols","arrets_tuto"];
+ const WATCH=new RegExp("^(arrets|"+KV.join("|")+")$");
+ const te=CRYPTO_OK?new TextEncoder():null,td=CRYPTO_OK?new TextDecoder():null;
+ const b64=u8=>{let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+ const b64u=u8=>b64(u8).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+ const unb64u=s=>{s=String(s).replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u};
+ const rand=n=>{const u=new Uint8Array(n);crypto.getRandomValues(u);return u};
+ /* code → (jeton d'authentification, clé de chiffrement). Le code lui-même ne quitte jamais l'appareil. */
+ async function derive(code,saltB64u){
+  const base=await crypto.subtle.importKey("raw",te.encode(String(code).normalize("NFKC")),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:unb64u(saltB64u),iterations:ITER},base,256);
+  const master=await crypto.subtle.importKey("raw",bits,{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const auth=new Uint8Array(await crypto.subtle.sign("HMAC",master,te.encode("mes-arrets/auth/1")));
+  const enc=new Uint8Array(await crypto.subtle.sign("HMAC",master,te.encode("mes-arrets/enc/1")));
+  return{auth:b64u(auth),enc:b64u(enc)};
+ }
+ const aesKey=enc=>crypto.subtle.importKey("raw",unb64u(enc),"AES-GCM",false,["encrypt","decrypt"]);
+ async function gz(u8){if(!window.CompressionStream)return null;const cs=new CompressionStream("gzip"),w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}
+ async function gunz(u8){const ds=new DecompressionStream("gzip"),w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
+ async function encodeBlob(key,state){
+  const bytes=te.encode(JSON.stringify({v:1,items:state.items,dead:state.dead,kv:state.kv}));
+  let data=bytes,tag="r";
+  try{const z=await gz(bytes);if(z&&z.length){data=z;tag="g"}}catch(e){}
+  const iv=rand(12),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,data));
+  const all=new Uint8Array(12+ct.length);all.set(iv,0);all.set(ct,12);
+  return "v1."+tag+"."+b64u(all);
+ }
+ async function decodeBlob(key,str){
+  const m=/^v1\.([gr])\.([A-Za-z0-9_-]+)$/.exec(String(str||""));
+  if(!m)throw new Error("format");
+  const all=unb64u(m[2]);
+  let pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:all.subarray(0,12)},key,all.subarray(12)));
+  if(m[1]==="g")pt=await gunz(pt);
+  const o=JSON.parse(td.decode(pt));
+  return{items:Array.isArray(o.items)?o.items:[],dead:o.dead&&typeof o.dead==="object"?o.dead:{},kv:o.kv&&typeof o.kv==="object"?o.kv:{}};
+ }
+
+ /* ---------- état local d'un compte ---------- */
+ const acc=()=>{const a=jget(K.acc);return a&&a.auth&&a.enc&&a.p&&a.n?a:null};
+ const accSave=o=>ls.set(K.acc,JSON.stringify(o));
+ const getBase=()=>{const b=jget(K.base);return b&&typeof b==="object"?{ids:b.ids||[],kv:b.kv||{},dead:b.dead||{},sig:b.sig||""}:{ids:[],kv:{},dead:{},sig:""}};
+ const saveBase=b=>ls.set(K.base,JSON.stringify(b));
+ const starterIds=()=>{try{return((window.MA_STARTER&&window.MA_STARTER.items)||[]).map(x=>x.id).filter(Boolean)}catch(e){return[]}};
+ const rawGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ function snapLocal(){
+  let items=[];try{items=JSON.parse(rawGet("arrets")||"[]")}catch(e){items=[]}
+  if(!Array.isArray(items))items=[];
+  items=items.filter(x=>x&&typeof x==="object"&&x.id);
+  const kv={};KV.forEach(k=>{kv[k]=rawGet(k)});
+  return{items,kv};
+ }
+ const canon=v=>{
+  if(v===null||typeof v!=="object")return JSON.stringify(v===undefined?null:v);
+  if(Array.isArray(v))return"["+v.map(canon).join(",")+"]";
+  return"{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}";
+ };
+ function sigOf(s){
+  const items=(s&&s.items||[]).slice().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  const txt=canon({i:items,d:(s&&s.dead)||{},k:(s&&s.kv)||{}});
+  let h1=0x811c9dc5,h2=5381;
+  for(let i=0;i<txt.length;i++){const c=txt.charCodeAt(i);h1^=c;h1=Math.imul(h1,16777619);h2=((h2<<5)+h2+c)|0}
+  return(h1>>>0).toString(16)+"-"+(h2>>>0).toString(16)+"-"+txt.length;
+ }
+ /* fusion : par fiche, la plus récemment modifiée l'emporte ; les suppressions sont propagées ; réglages : le plus récent l'emporte */
+ const nk=v=>{if(v===null||v===undefined)return null;try{return canon(JSON.parse(v))}catch(e){return"s:"+v}};
+ function mergeState(L,R,B,now){
+  R=R||{items:[],dead:{},kv:{}};B=B||{ids:[],kv:{},dead:{}};
+  const lm=new Map(L.items.map(x=>[x.id,x])),rm=new Map((R.items||[]).filter(x=>x&&x.id).map(x=>[x.id,x]));
+  const dead={};
+  [B.dead||{},R.dead||{}].forEach(d=>{for(const id in d){const t=+d[id]||0;if(t>(dead[id]||0))dead[id]=t}});
+  (B.ids||[]).forEach(id=>{if(!lm.has(id))dead[id]=Math.max(dead[id]||0,now)});   /* présent à la dernière synchro, absent maintenant : supprimé ici */
+  const out=[],seen=new Set();
+  L.items.forEach(a=>{
+   const b=rm.get(a.id);seen.add(a.id);
+   const pick=b&&(b.u||0)>(a.u||0)?b:a,d=dead[a.id];
+   if(d&&d>(pick.u||0))return;
+   if(d)delete dead[a.id];
+   out.push(pick);
+  });
+  (R.items||[]).forEach(b=>{
+   if(!b||!b.id||seen.has(b.id))return;
+   const d=dead[b.id];
+   if(d&&d>(b.u||0))return;
+   if(d)delete dead[b.id];
+   out.push(b);
+  });
+  const ids=Object.keys(dead);
+  if(ids.length>3000){ids.sort((x,y)=>dead[x]-dead[y]).slice(0,ids.length-3000).forEach(id=>delete dead[id])}
+  const kv={};
+  KV.forEach(k=>{
+   const lv=L.kv[k]===undefined?null:L.kv[k],bk=(B.kv||{})[k],rk=(R.kv||{})[k];
+   const lt=bk?(nk(bk.v)===nk(lv)?(+bk.t||0):now):0;
+   let pick;
+   if(k==="arrets_act"){
+    let lo={},ro={};try{lo=JSON.parse(lv||"{}")||{}}catch(e){}try{ro=JSON.parse((rk&&rk.v)||"{}")||{}}catch(e){}
+    const m={};
+    Object.keys(Object.assign({},lo,ro)).sort().forEach(d=>{m[d]=Math.max(+lo[d]||0,+ro[d]||0)});
+    const v=Object.keys(m).length?JSON.stringify(m):null;
+    if(v===null)pick={v:null,t:0};
+    else if(rk&&nk(rk.v)===nk(v))pick={v:rk.v,t:+rk.t||0};
+    else if(bk&&nk(bk.v)===nk(v))pick={v:bk.v,t:+bk.t||0};
+    else pick={v,t:now};
+   }else if(!rk)pick={v:lv,t:lt};
+   else if(lv===null&&lt===0)pick={v:rk.v,t:+rk.t||0};
+   else pick=(+rk.t||0)>lt?{v:rk.v,t:+rk.t||0}:{v:lv,t:lt};
+   if(pick.v!==null&&pick.v!==undefined&&!pick.t)pick.t=now;
+   if(pick.v===undefined)pick.v=null;
+   if(!(pick.v===null&&!pick.t))kv[k]=pick;
+  });
+  return{items:out,dead,kv};
+ }
+ function sameLocal(res,L){
+  const a=canon(res.items.slice().sort((x,y)=>x.id<y.id?-1:1)),b=canon(L.items.slice().sort((x,y)=>x.id<y.id?-1:1));
+  if(a!==b)return false;
+  return KV.every(k=>{const e=res.kv[k];return nk(e?e.v:null)===nk(L.kv[k]===undefined?null:L.kv[k])});
+ }
+ let applying=false;
+ function applyLocal(res,L){
+  applying=true;
+  try{
+   if(canon(res.items.slice().sort((x,y)=>x.id<y.id?-1:1))!==canon(L.items.slice().sort((x,y)=>x.id<y.id?-1:1))){
+    /* on garde l'ordre local, puis on ajoute ce qui est nouveau */
+    const byId=new Map(res.items.map(x=>[x.id,x])),ord=[];
+    L.items.forEach(x=>{if(byId.has(x.id)){ord.push(byId.get(x.id));byId.delete(x.id)}});
+    byId.forEach(x=>ord.push(x));
+    localStorage.setItem("arrets",JSON.stringify(ord));
+   }
+   KV.forEach(k=>{const e=res.kv[k],v=e?e.v:null;if(nk(v)!==nk(L.kv[k]===undefined?null:L.kv[k])){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}});
+  }finally{applying=false}
+ }
+
+ /* ---------- état de la synchronisation ---------- */
+ const ST={s:"idle",at:0,msg:""};
+ function setST(s,msg){ST.s=s;ST.msg=msg||"";if(s==="ok")ST.at=Date.now();paintST()}
+ function paintST(){
+  const e=document.querySelector("#accSt");if(!e)return;
+  const a=acc();
+  e.textContent=ST.s==="sync"?"Synchronisation en cours…":ST.s==="err"?(ST.msg||"Synchronisation impossible pour l’instant ; elle reprendra dès que possible."):(a&&a.last?"Dernière synchronisation : "+ago(new Date(a.last).toISOString())+".":"Pas encore synchronisé.");
+  e.style.color=ST.s==="err"?"var(--r,#c0392b)":"";
+  const b=document.querySelector("#accNow");if(b)b.disabled=ST.s==="sync";
+ }
+ function accMsg(r){
+  const e=r&&r.error;
+  if(e==="code")return"Code incorrect."+(r.restants!=null?" Il te reste "+r.restants+" essai"+(r.restants>1?"s":"")+" avant un blocage de 10 minutes.":"");
+  if(e==="verrouille")return"Trop d’essais ratés sur ce compte : réessaie dans 10 minutes.";
+  if(e==="inconnu")return"Aucun compte n’existe à ce nom. Vérifie l’orthographe, ou crée-le avec l’onglet « Je commence ».";
+  if(e==="existe")return"Un compte existe déjà à ce nom. Si c’est le tien, ouvre l’onglet « J’ai déjà un compte » ; sinon, ajoute par exemple une initiale à ton nom.";
+  if(e==="banni")return"Accès suspendu pour ce nom.";
+  if(e==="plein")return"Le service est complet pour l’instant.";
+  if(e==="trop_gros")return"Tes données sont trop volumineuses pour la copie en ligne.";
+  if(e==="nom")return"Renseigne ton prénom et ton nom.";
+  if(e==="chiffrement")return"Ce navigateur ne permet pas le chiffrement : ouvre l’application depuis l’adresse https de la version en ligne.";
+  if(e==="format")return"La copie en ligne n’a pas pu être déchiffrée avec ce code.";
+  return"Impossible de joindre le registre. Vérifie ta connexion.";
+ }
+ async function callBig(body){
+  try{return await post(REG,body,25000)}catch(e){return{ok:false,error:"reseau"}}
+ }
+
+ /* ---------- barres d'information en bas de l'écran ---------- */
+ function bars(){
+  let c=document.querySelector("#mabars");
+  if(!c){c=document.createElement("div");c.id="mabars";c.style.cssText="position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:80;display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto;pointer-events:none";document.body.appendChild(c)}
+  return c;
+ }
+ function bar(id,html,handlers){
+  const old=document.querySelector("#"+id);if(old)old.remove();
+  const b=document.createElement("div");b.id=id;b.setAttribute("role","status");
+  b.style.cssText="pointer-events:auto;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap";
+  b.innerHTML=html;bars().appendChild(b);
+  Object.keys(handlers||{}).forEach(sel=>{const e=b.querySelector(sel);if(e)e.onclick=handlers[sel]});
+  return b;
+ }
+ const closeBar=id=>{const e=document.querySelector("#"+id);if(e)e.remove()};
+ function reloadBar(){
+  bar("accbar",`<span style="flex:1 1 200px"><b>Ta session a été modifiée sur un autre appareil.</b> Recharge pour voir les changements.</span><button class="btn" type="button" id="accrl">Recharger</button><button class="btn ghost" type="button" id="accrx">Plus tard</button>`,{"#accrl":()=>{try{sessionStorage.setItem("ma_url",String(Date.now()))}catch(e){}location.reload()},"#accrx":()=>closeBar("accbar")});
+ }
+ function reloadNow(){try{sessionStorage.setItem("ma_rl",String(Date.now()))}catch(e){}location.reload()}
+ function quizRunning(){
+  if(window.__maTuto&&window.__maTuto.active&&window.__maTuto.active())return true;
+  const v=document.querySelector("#viewQuiz");
+  return !!(v&&!v.hidden&&v.children.length&&!v.querySelector("#qgo"));
+ }
+ function canApply(mode){
+  if(mode==="login"||mode==="create"||mode==="manual"||mode==="relogin")return true;
+  if(mode==="boot"){
+   let t=0,u=0;try{t=+sessionStorage.getItem("ma_rl")||0;u=+sessionStorage.getItem("ma_url")||0}catch(e){}
+   if(Date.now()-u<15000)return true;   /* rechargement demandé par la personne elle-même */
+   return Date.now()-t>8000&&Date.now()-T0<30000&&!quizRunning();
+  }
+  return false;
+ }
+
+ /* ---------- cœur de la synchronisation ---------- */
+ async function syncCore(mode,opt){
+  opt=opt||{};
+  const a=acc();if(!a)return{ok:false,error:"aucun"};
+  const key=await aesKey(a.enc),B=getBase();
+  let rev=a.rev==null?null:a.rev,remote=null,known=false;
+  const getRemote=async()=>{
+   const g=await call(REG,{a:"acc_get",p:a.p,n:a.n,x:a.auth});
+   if(!g||!g.ok)return g||{ok:false,error:"reseau"};
+   rev=g.rev;
+   try{remote=g.blob?await decodeBlob(key,g.blob):null}catch(e){return{ok:false,error:"format"}}
+   known=true;return{ok:true};
+  };
+  if(opt.pwd||mode!=="push"||rev==null||a.stale){const g=await getRemote();if(!g.ok)return g}
+  for(let i=0;i<4;i++){
+   const L=snapLocal(),now=Date.now(),res=mergeState(L,remote,B,now),sig=sigOf(res);
+   const chLocal=!sameLocal(res,L);
+   const chRemote=known?sig!==sigOf(remote||{items:[],dead:{},kv:{}}):sig!==B.sig;
+   if(chRemote||opt.pwd||opt.force){
+    const k2=opt.pwd?await aesKey(opt.pwd.enc):key;
+    const blob=await encodeBlob(k2,res);
+    const body=opt.pwd?{a:"acc_pwd",p:a.p,n:a.n,x:a.auth,r:rev,b:blob,s2:opt.pwd.salt,x2:opt.pwd.auth}:{a:"acc_put",p:a.p,n:a.n,x:a.auth,r:rev,b:blob};
+    const r=await callBig(body);
+    if(!r.ok){
+     if(r.error==="conflit"){
+      rev=r.rev;
+      try{remote=r.blob?await decodeBlob(key,r.blob):null}catch(e){return{ok:false,error:"format"}}
+      known=true;continue;
+     }
+     return r;
+    }
+    rev=r.rev;remote=res;known=true;
+    if(opt.pwd){a.salt=opt.pwd.salt;a.auth=opt.pwd.auth;a.enc=opt.pwd.enc}
+   }
+   if(!acc())return{ok:false,error:"aucun"};
+   const nb={ids:res.items.map(x=>x.id),kv:res.kv,dead:res.dead,sig:sig};
+   a.rev=rev;a.last=Date.now();delete a.bad;
+   if(chLocal){
+    if(canApply(mode)){applyLocal(res,L);saveBase(nb);a.stale=false;accSave(a);return{ok:true,applied:true}}
+    a.stale=true;accSave(a);return{ok:true,deferred:true};
+   }
+   saveBase(nb);a.stale=false;accSave(a);return{ok:true};
+  }
+  return{ok:false,error:"conflit"};
+ }
+ let running=false,again=null,lastPull=0;
+ async function syncRun(mode,opt){
+  if(!REG||!CRYPTO_OK||!acc())return{ok:false,error:"aucun"};
+  if(running){again=again||mode;return{ok:false,error:"occupe"}}
+  running=true;setST("sync");
+  let r;
+  try{r=await syncCore(mode,opt)}catch(e){r={ok:false,error:"reseau"}}
+  running=false;
+  if(r.ok){
+   lastPull=Date.now();setST("ok");
+   if(r.applied){reloadNow();return r}
+   if(r.deferred){reloadBar()}
+  }else if(r.error!=="aucun"){
+   if(r.error==="inconnu"){lostAccount()}
+   else if(r.error==="code"){const a=acc();if(a){a.bad=1;accSave(a)}setST("err","Ton code a changé sur un autre appareil : reconnecte-toi avec le nouveau code (menu « Compte »).");codeBar()}
+   else if(r.error==="banni"){setBan(true);setST("err","Accès suspendu.")}
+   else setST("err",r.error==="verrouille"||r.error==="format"?accMsg(r):"Synchronisation impossible pour l’instant ; elle reprendra dès que possible.");
+  }
+  if(again){const m=again;again=null;setTimeout(()=>syncRun(m),400)}
+  return r;
+ }
+ function lostAccount(){
+  const a=acc();
+  ls.del(K.acc);ls.del(K.base);ls.set("arrets_acc_lost","1");
+  setST("idle");
+  bar("accbar",`<span style="flex:1 1 200px"><b>Ton compte en ligne n’existe plus</b> (il a été réinitialisé). Tes données restent sur cet appareil : crée un nouveau code pour les protéger à nouveau.</span><button class="btn" type="button" id="accnew">Créer un code</button><button class="btn ghost" type="button" id="accrx">Plus tard</button>`,{"#accnew":()=>openAccount(),"#accrx":()=>closeBar("accbar")});
+  refreshHead();
+  return a;
+ }
+ function codeBar(){
+  bar("accbar",`<span style="flex:1 1 200px"><b>Ton code a changé</b> sur un autre appareil. Reconnecte-toi avec le nouveau code pour reprendre la synchronisation.</span><button class="btn" type="button" id="accnew">Me reconnecter</button><button class="btn ghost" type="button" id="accrx">Plus tard</button>`,{"#accnew":()=>openAccount(),"#accrx":()=>closeBar("accbar")});
+ }
+
+ /* ---------- déclencheurs : écritures locales, retour sur l'appli, réseau ---------- */
+ let pushT=null,pushFirst=0;
+ function schedulePush(){
+  if(!pushFirst)pushFirst=Date.now();
+  clearTimeout(pushT);
+  pushT=setTimeout(()=>{pushFirst=0;syncRun("push")},Math.max(500,Math.min(4000,30000-(Date.now()-pushFirst))));
+ }
+ function touched(){if(applying||!acc())return;schedulePush()}
+ try{
+  const _s=Storage.prototype.setItem,_r=Storage.prototype.removeItem;
+  Storage.prototype.setItem=function(k){const r=_s.apply(this,arguments);try{if(this===window.localStorage&&WATCH.test(k))touched()}catch(e){}return r};
+  Storage.prototype.removeItem=function(k){const r=_r.apply(this,arguments);try{if(this===window.localStorage&&WATCH.test(k))touched()}catch(e){}return r};
+ }catch(e){}
+let hooked=false;
+ function accBoot(){
+  if(!REG||!CRYPTO_OK)return;
+  if(!hooked){
+   hooked=true;
+   document.addEventListener("visibilitychange",()=>{
+    if(!acc())return;
+    if(document.visibilityState==="hidden"){if(pushFirst){clearTimeout(pushT);pushFirst=0;syncRun("push")}}
+    else if(Date.now()-lastPull>60000)syncRun("visible");
+   });
+   window.addEventListener("online",()=>{if(acc())syncRun("visible")});
+   setInterval(()=>{if(acc()&&document.visibilityState==="visible"&&Date.now()-lastPull>180000)syncRun("visible")},60000);
+  }
+  if(acc())setTimeout(()=>syncRun("boot"),500);
+  else setTimeout(newsBar,2500);
+ }
+ function newsBar(){
+  if(acc()||ls.get(K.news)||document.querySelector("#accbar")||document.querySelector("#maprof"))return;
+  const p=jget(K.prof);if(!p||!p.prenom)return;
+  const hasTuto=!!(window.__maTuto&&window.__maTuto.open);
+  bar("newsbar",`<span style="flex:1 1 220px"><b>Nouveau :</b> protège ta session avec un code confidentiel pour la retrouver sur tous tes appareils${hasTuto?", et suis le tutoriel guidé":""}.</span><button class="btn" type="button" id="newsgo">Créer mon code</button>${hasTuto?`<button class="btn ghost" type="button" id="newstu">Tutoriel</button>`:""}<button class="btn ghost" type="button" id="newsx">Plus tard</button>`,{
+   "#newsgo":()=>{ls.set(K.news,"1");closeBar("newsbar");openAccount()},
+   "#newstu":()=>{ls.set(K.news,"1");closeBar("newsbar");window.__maTuto.open()},
+   "#newsx":()=>{ls.set(K.news,String(Date.now()));closeBar("newsbar")}
+  });
+ }
+
+ /* ---------- création / connexion ---------- */
+ const newProfile=(prenom,nom)=>{const q={id:uid(),prenom,nom,first:new Date().toISOString(),synced:0};ls.set(K.prof,JSON.stringify(q));return q};
+ async function createAccount(prenom,nom,code){
+  if(!CRYPTO_OK)return{ok:false,error:"chiffrement"};
+  let s;
+  try{s=await call(REG,{a:"acc_salt",p:prenom,n:nom})}catch(e){return{ok:false,error:"reseau"}}
+  if(!s||!s.ok)return{ok:false,error:(s&&s.error)||"reseau"};
+  if(s.banned)return{ok:false,error:"banni"};
+  if(s.exists)return{ok:false,error:"existe"};
+  const salt=b64u(rand(16)),kd=await derive(code,salt);
+  let r;try{r=await call(REG,{a:"acc_new",p:prenom,n:nom,s:salt,x:kd.auth})}catch(e){return{ok:false,error:"reseau"}}
+  if(!r||!r.ok)return r||{ok:false,error:"reseau"};
+  accSave({p:prenom,n:nom,salt,auth:kd.auth,enc:kd.enc,rev:r.rev,made:Date.now()});
+  ls.del("arrets_acc_lost");
+  saveBase({ids:starterIds(),kv:{},dead:{},sig:""});
+  const g=await syncRun("create",{force:true});
+  if(g&&!g.ok&&g.error!=="aucun"){/* le compte existe ; la copie sera envoyée dès que possible */}
+  return{ok:true};
+ }
+ async function loginAccount(prenom,nom,code){
+  if(!CRYPTO_OK)return{ok:false,error:"chiffrement"};
+  let s;
+  try{s=await call(REG,{a:"acc_salt",p:prenom,n:nom})}catch(e){return{ok:false,error:"reseau"}}
+  if(!s||!s.ok)return{ok:false,error:(s&&s.error)||"reseau"};
+  if(s.banned)return{ok:false,error:"banni"};
+  if(!s.exists)return{ok:false,error:"inconnu"};
+  const kd=await derive(code,s.salt);
+  let g;try{g=await call(REG,{a:"acc_get",p:s.prenom,n:s.nom,x:kd.auth})}catch(e){return{ok:false,error:"reseau"}}
+  if(!g||!g.ok)return g||{ok:false,error:"reseau"};
+  const p=jget(K.prof);
+  if(!p||!p.prenom)newProfile(s.prenom,s.nom);
+  else{p.prenom=s.prenom;p.nom=s.nom;p.synced=0;ls.set(K.prof,JSON.stringify(p))}
+  accSave({p:s.prenom,n:s.nom,salt:s.salt,auth:kd.auth,enc:kd.enc,rev:null,made:Date.now()});
+  ls.del("arrets_acc_lost");
+  saveBase({ids:[],kv:{},dead:{},sig:""});
+  const r=await syncRun("login",{force:true});
+  if(r&&r.error==="format"){ls.del(K.acc);ls.del(K.base);return{ok:false,error:"format"}}
+  return{ok:true,applied:!!(r&&r.applied)};
+ }
+ /* formulaire commun (première ouverture, ou fenêtre « Compte » sans profil) */
+ function accountForm(closable){
+  return new Promise(resolve=>{
+   const o=overlay("maprof",`${closable?`<button type="button" id="maprofX" class="btn ghost" style="float:right;padding:6px 12px" aria-label="Fermer">Fermer</button>`:""}<h2 style="margin-bottom:8px">${closable?"Mon compte":"Bienvenue dans Mes arrêts"}</h2>
+<div class="tabs" id="maprofT" role="tablist" aria-label="Choix"><button type="button" role="tab" data-m="new" aria-selected="true">Je commence</button><button type="button" role="tab" data-m="old" aria-selected="false">J’ai déjà un compte</button></div>
+<form id="maprofF" novalidate>
+<p class="mute" id="maprofH" style="margin:0 0 8px;font-size:.92rem"></p>
+<label for="maprofP">Prénom</label><input id="maprofP" name="prenom" autocomplete="given-name" maxlength="60" required>
+<label for="maprofN">Nom</label><input id="maprofN" name="nom" autocomplete="family-name" maxlength="60" required>
+<div id="maprofCW">
+<label for="maprofK" id="maprofKL">Code confidentiel <span class="mute">(recommandé)</span></label><input id="maprofK" name="code" type="password" autocomplete="new-password" maxlength="100">
+<div id="maprofK2W"><label for="maprofK2">Confirme le code</label><input id="maprofK2" name="code2" type="password" autocomplete="new-password" maxlength="100"></div>
+<p class="mute" id="maprofKH" style="margin:6px 0 0;font-size:.88rem"></p>
+</div>
+<p id="maprofE" role="alert" style="color:var(--r);margin:10px 0 0;min-height:1.4em"></p>
+<div class="row" style="margin-top:8px"><button class="btn" type="submit" id="maprofG">Entrer dans l’application</button></div>
+</form>`);
+   const f=o.querySelector("#maprofF"),pi=o.querySelector("#maprofP"),ni=o.querySelector("#maprofN"),ki=o.querySelector("#maprofK"),k2=o.querySelector("#maprofK2"),er=o.querySelector("#maprofE"),go=o.querySelector("#maprofG"),hp=o.querySelector("#maprofH"),kh=o.querySelector("#maprofKH"),k2w=o.querySelector("#maprofK2W"),kw=o.querySelector("#maprofCW"),kl=o.querySelector("#maprofKL");
+   let mode="new";
+   const afterOk=()=>{ls.set(K.news,"1");if(!closable)ls.set(K.pend,"1")};
+   const close=v=>{o.remove();lockBody(false);resolve(v)};
+   const label=()=>{
+    if(mode==="old")go.textContent="Me connecter";
+    else go.textContent=ki.value?"Créer mon compte et entrer":"Entrer dans l’application";
+   };
+   const setMode=m=>{
+    mode=m;er.textContent="";
+    o.querySelectorAll("#maprofT button").forEach(b=>b.setAttribute("aria-selected",b.dataset.m===m));
+    if(m==="new"){
+     hp.textContent="Indique ton prénom et ton nom. Ils sont enregistrés pour la personne qui t’a partagé l’application, avec la date de ta dernière visite.";
+     kl.innerHTML="Code confidentiel <span class=\"mute\">(recommandé)</span>";k2w.hidden=false;ki.autocomplete="new-password";
+     kh.textContent=CRYPTO_OK?"Avec un code (au moins "+MINCODE+" caractères), tu retrouves ta progression sur tous tes appareils : une copie chiffrée est conservée en ligne, que personne d’autre ne peut lire. Sans code, tout reste sur cet appareil. Tu pourras en créer un plus tard, dans « Compte ». Si tu oublies ton code, il est impossible de le récupérer.":"Le chiffrement n’est pas disponible dans ce navigateur : ouvre l’application depuis son adresse https pour créer un code. Tes données restent sur cet appareil.";
+    }else{
+     hp.textContent="Retrouve ta session sur cet appareil avec le prénom, le nom et le code que tu as choisis.";
+     kl.textContent="Code confidentiel";k2w.hidden=true;ki.autocomplete="current-password";
+     kh.textContent="Les données déjà présentes sur cet appareil seront fusionnées avec celles de ton compte.";
+    }
+    label();
+   };
+   o.querySelectorAll("#maprofT button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+   ki.addEventListener("input",label);
+   const x=o.querySelector("#maprofX");if(x)x.onclick=()=>close(false);
+   if(!CRYPTO_OK){kw.hidden=true;o.querySelector("#maprofT").hidden=true}
+   setMode("new");
+   if(!CRYPTO_OK)kh.textContent="";
+   setTimeout(()=>{try{pi.focus()}catch(e){}},50);
+   f.onsubmit=async ev=>{
+    ev.preventDefault();
+    const p=pi.value.replace(/\s+/g," ").trim(),n=ni.value.replace(/\s+/g," ").trim(),code=ki.value;
+    if(!p||!n){er.textContent="Renseigne ton prénom et ton nom pour continuer.";(p?ni:pi).focus();return}
+    if(mode==="old"){
+     if(!code){er.textContent="Saisis ton code confidentiel.";ki.focus();return}
+     go.disabled=true;er.style.color="var(--ink)";er.textContent="Connexion…";
+     const had=ls.get(K.pend);afterOk();
+     const r=await loginAccount(p,n,code);
+     er.style.color="var(--r)";
+     if(!r.ok){if(!had)ls.del(K.pend);er.textContent=accMsg(r);go.disabled=false;return}
+     if(r.applied)return;   /* la page se recharge avec ta session */
+     o.remove();lockBody(false);resolve(jget(K.prof));return;
+    }
+    if(code){
+     if(code.length<MINCODE){er.textContent="Le code doit comporter au moins "+MINCODE+" caractères.";ki.focus();return}
+     if(code!==k2.value){er.textContent="Les deux codes ne sont pas identiques.";k2.focus();return}
+     go.disabled=true;er.style.color="var(--ink)";er.textContent="Création du compte…";
+     const r=await createAccount(p,n,code);
+     er.style.color="var(--r)";
+     if(!r.ok){er.textContent=accMsg(r);go.disabled=false;return}
+     const q=jget(K.prof);if(q&&q.prenom){q.prenom=p;q.nom=n;q.synced=0;ls.set(K.prof,JSON.stringify(q))}else newProfile(p,n);
+     afterOk();
+     o.remove();lockBody(false);resolve(jget(K.prof));return;
+    }
+    const q=jget(K.prof);
+    if(q&&q.prenom){q.prenom=p;q.nom=n;q.synced=0;ls.set(K.prof,JSON.stringify(q))}else newProfile(p,n);
+    afterOk();
+    o.remove();lockBody(false);resolve(jget(K.prof));
+   };
+  });
+ }
+
+ /* ---------- boutons de l'en-tête ---------- */
+ function ensureHead(){
+  const h=document.querySelector("header");if(!h)return null;
+  let c=h.querySelector("#hbtns");
+  if(!document.querySelector("#hstyle")){const st=document.createElement("style");st.id="hstyle";st.textContent="#hbtns{flex:none}#hbtns button{flex:none;white-space:nowrap}@media(max-width:440px){header h1{font-size:1.6rem}#hbtns{gap:6px!important}#hbtns button{padding-left:10px;padding-right:10px}}";document.head.appendChild(st)}
+  if(!c){c=document.createElement("div");c.id="hbtns";c.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:nowrap";const t=h.querySelector("#theme");h.appendChild(c);if(t)c.appendChild(t)}
+  return c;
+ }
+ function refreshHead(){
+  if(!REG)return;
+  const c=ensureHead();if(!c)return;
+  let b=c.querySelector("#acctbtn");
+  if(!b){b=document.createElement("button");b.id="acctbtn";b.className="btn ghost";b.type="button";b.onclick=openAccount;c.insertBefore(b,c.firstChild)}
+  const a=acc();
+  b.textContent=a?"Compte ✓":"Compte";
+  b.title=a?"Mon compte : session protégée par un code":"Mon compte : créer un code confidentiel";
+  b.setAttribute("aria-label",b.title);
+ }
+
+ /* ---------- fenêtre « Compte » ---------- */
+ const nm=o=>E(o.prenom||o.p)+" "+E(o.nom||o.n);
+ function arm(btn,txt,fn){
+  const t0=btn.textContent;let on=false,tm=null;
+  btn.onclick=()=>{
+   if(!on){on=true;btn.textContent=txt;btn.style.borderColor="var(--r,#c0392b)";tm=setTimeout(()=>{on=false;btn.textContent=t0;btn.style.borderColor=""},6000);return}
+   clearTimeout(tm);on=false;fn();
+  };
+ }
+ function openAccount(){
+  if(document.querySelector("#maacc")||document.querySelector("#maprof"))return;
+  const p0=jget(K.prof);
+  if(!acc()&&(!p0||!p0.prenom)){accountForm(true).then(ok=>{if(ok)refreshHead()});return}
+  const o=overlay("maacc","");o.style.zIndex="92";
+  const box=o.firstElementChild;
+  const close=()=>{o.remove();lockBody(false)};
+  o.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  let msg="",bad=false;
+  const say=(t,isBad)=>{msg=t;bad=!!isBad;const e=box.querySelector("#accMsg");if(e){e.textContent=t;e.style.color=isBad?"var(--r,#c0392b)":""}};
+  const pwField=(id,lab,ac)=>`<label for="${id}">${lab}</label><input id="${id}" type="password" autocomplete="${ac}" maxlength="100">`;
+  function paint(){
+   const a=acc(),p=jget(K.prof)||{},nameTxt=a?nm(a):nm(p);
+   let h=`<button type="button" id="accX" class="btn ghost" style="float:right;padding:6px 12px">Fermer</button><h2 style="margin-bottom:6px">Mon compte</h2><p style="margin:0 0 6px"><b>${nameTxt}</b></p>`;
+   if(!CRYPTO_OK){
+    h+=`<p class="mute">Le chiffrement n’est pas disponible dans ce navigateur : ouvre l’application depuis son adresse https pour créer un code. Tes données restent sur cet appareil.</p>`;
+   }else if(a&&a.bad){
+    h+=`<p style="margin:0 0 8px">Ton code a été changé sur un autre appareil. Saisis le nouveau code pour reprendre la synchronisation.</p><form id="accReF" novalidate>${pwField("accRe","Nouveau code","current-password")}<div class="row" style="margin-top:8px"><button class="btn" type="submit">Me reconnecter</button></div></form>`;
+   }else if(a){
+    h+=`<p class="mute" style="margin:0 0 8px">Ta session est protégée par un code confidentiel : tes arrêts et ta progression sont synchronisés, chiffrés, entre tous les appareils où tu te connectes avec ton prénom, ton nom et ton code.</p>
+<p id="accSt" role="status" style="margin:0 0 8px"></p>
+<div class="row"><button class="btn" type="button" id="accNow">Synchroniser maintenant</button></div>
+<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Changer mon code</summary><form id="accPwF" novalidate>${pwField("accOld","Code actuel","current-password")}${pwField("accNew1","Nouveau code (au moins "+MINCODE+" caractères)","new-password")}${pwField("accNew2","Confirme le nouveau code","new-password")}<div class="row" style="margin-top:8px"><button class="btn" type="submit">Changer mon code</button></div></form></details>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Cet appareil</summary><p class="mute" style="margin:8px 0">Te déconnecter n’efface rien en ligne : ta session reste disponible avec ton code.</p><div class="row"><button class="btn ghost" type="button" id="accOut">Me déconnecter (garder mes données ici)</button></div><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" id="accWipe">Me déconnecter et effacer les données de cet appareil</button></div></details>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Supprimer ma copie en ligne</summary><p class="mute" style="margin:8px 0">La copie chiffrée est effacée du serveur ; tes données restent sur cet appareil et tu pourras créer un nouveau code quand tu veux.</p><div class="row"><button class="btn ghost" type="button" id="accDel">Supprimer ma copie en ligne</button></div></details>
+<p class="mute" style="margin:14px 0 0;font-size:.88rem">Ton code n’est jamais envoyé : il sert à chiffrer ta copie sur cet appareil. Personne ne peut le récupérer ; si tu l’oublies, la personne qui gère l’application peut seulement effacer ta copie en ligne, et tu repars d’un nouveau code avec les données qui sont encore sur tes appareils. Pense à « Exporter ma liste » de temps en temps.</p>`;
+   }else{
+    h+=`<p style="margin:0 0 8px">Ta session n’est pas protégée : tes arrêts et ta progression ne sont que sur cet appareil. Avec un code confidentiel, tu les retrouves sur tous tes appareils.</p>
+<form id="accCrF" novalidate>${pwField("accC1","Code confidentiel (au moins "+MINCODE+" caractères)","new-password")}${pwField("accC2","Confirme le code","new-password")}<div class="row" style="margin-top:8px"><button class="btn" type="submit">Créer mon code</button></div></form>
+<p class="mute" style="margin:10px 0 0;font-size:.88rem">Une copie chiffrée de tes données est conservée en ligne : personne d’autre que toi ne peut la lire. Si tu oublies ton code, il est impossible de le récupérer.</p>
+<p style="margin:12px 0 0"><button class="btn ghost" type="button" id="accOld2">J’ai déjà un compte (me connecter)</button></p>`;
+   }
+   h+=`<p id="accMsg" role="status" class="mute" style="margin:10px 0 0;min-height:1.3em"></p>`;
+   box.innerHTML=h;
+   const X=box.querySelector("#accX");if(X)X.onclick=close;
+   const em=box.querySelector("#accMsg");if(em&&msg){em.textContent=msg;em.style.color=bad?"var(--r,#c0392b)":""}
+   paintST();
+   const now=box.querySelector("#accNow");
+   if(now)now.onclick=async()=>{say("");const r=await syncRun("manual");if(!document.body.contains(o))return;if(r&&r.ok&&!r.applied)say("Session à jour.");else if(r&&!r.ok&&r.error!=="occupe")say(accMsg(r),true);paintST()};
+   const cr=box.querySelector("#accCrF");
+   if(cr)cr.onsubmit=async ev=>{
+    ev.preventDefault();
+    const c1=box.querySelector("#accC1").value,c2=box.querySelector("#accC2").value,pr=jget(K.prof)||{};
+    if(c1.length<MINCODE){say("Le code doit comporter au moins "+MINCODE+" caractères.",true);return}
+    if(c1!==c2){say("Les deux codes ne sont pas identiques.",true);return}
+    const btn=cr.querySelector("button");btn.disabled=true;say("Création du compte…");
+    const r=await createAccount(pr.prenom,pr.nom,c1);
+    if(!r.ok){say(accMsg(r),true);btn.disabled=false;return}
+    ls.set(K.news,"1");closeBar("newsbar");closeBar("accbar");refreshHead();msg="Compte créé : ta session est maintenant protégée et synchronisée.";bad=false;paint();
+   };
+   const o2=box.querySelector("#accOld2");
+   if(o2)o2.onclick=()=>{close();accountForm(true).then(ok=>{if(ok)refreshHead()})};
+   const re=box.querySelector("#accReF");
+   if(re)re.onsubmit=async ev=>{
+    ev.preventDefault();
+    const code=box.querySelector("#accRe").value;if(!code){say("Saisis ton code.",true);return}
+    const a1=acc(),btn=re.querySelector("button");btn.disabled=true;say("Vérification…");
+    let s;try{s=await call(REG,{a:"acc_salt",p:a1.p,n:a1.n})}catch(e){s=null}
+    if(!s||!s.ok||!s.exists){say(accMsg(s&&s.exists===false?{error:"inconnu"}:s),true);btn.disabled=false;return}
+    const kd=await derive(code,s.salt);
+    let g;try{g=await call(REG,{a:"acc_get",p:a1.p,n:a1.n,x:kd.auth})}catch(e){g=null}
+    if(!g||!g.ok){say(accMsg(g),true);btn.disabled=false;return}
+    a1.salt=s.salt;a1.auth=kd.auth;a1.enc=kd.enc;a1.rev=null;a1.stale=true;delete a1.bad;accSave(a1);closeBar("accbar");
+    const r=await syncRun("relogin",{force:true});
+    if(r&&r.applied)return;
+    msg="Reconnecté : la synchronisation reprend.";bad=false;paint();
+   };
+   const pw=box.querySelector("#accPwF");
+   if(pw)pw.onsubmit=async ev=>{
+    ev.preventDefault();
+    const old=box.querySelector("#accOld").value,n1=box.querySelector("#accNew1").value,n2=box.querySelector("#accNew2").value,a1=acc();
+    if(!old||!n1){say("Remplis les trois champs.",true);return}
+    if(n1.length<MINCODE){say("Le nouveau code doit comporter au moins "+MINCODE+" caractères.",true);return}
+    if(n1!==n2){say("Les deux nouveaux codes ne sont pas identiques.",true);return}
+    const btn=pw.querySelector("button");btn.disabled=true;say("Vérification de ton code actuel…");
+    const kd0=await derive(old,a1.salt);
+    if(kd0.auth!==a1.auth){say("Le code actuel est incorrect.",true);btn.disabled=false;return}
+    say("Changement du code…");
+    const salt=b64u(rand(16)),kd=await derive(n1,salt);
+    const r=await syncRun("manual",{pwd:{salt,auth:kd.auth,enc:kd.enc}});
+    if(r&&r.applied)return;
+    if(r&&r.ok){msg="Code changé. Utilise le nouveau code sur tes autres appareils.";bad=false;paint();return}
+    say(accMsg(r&&r.error==="occupe"?{error:"reseau"}:r),true);btn.disabled=false;
+   };
+   const out=box.querySelector("#accOut");
+   if(out)arm(out,"Confirmer : me déconnecter",()=>{ls.del(K.acc);ls.del(K.base);closeBar("accbar");refreshHead();msg="Déconnecté : tes données restent sur cet appareil, sans synchronisation.";bad=false;paint()});
+   const wipe=box.querySelector("#accWipe");
+   if(wipe)arm(wipe,"Confirmer : tout effacer ici",()=>{
+    try{Object.keys(localStorage).filter(k=>/^(arrets|ctr_|seed20)/.test(k)&&k!==K.adm).forEach(k=>localStorage.removeItem(k))}catch(e){}
+    ["arrets_acc","arrets_acc_base"].forEach(k=>ls.del(k));
+    location.reload();
+   });
+   const del=box.querySelector("#accDel");
+   if(del)arm(del,"Confirmer : supprimer en ligne",async()=>{
+    const a1=acc();say("Suppression…");
+    const r=await callBig({a:"acc_del",p:a1.p,n:a1.n,x:a1.auth});
+    if(r&&(r.ok||r.error==="inconnu")){ls.del(K.acc);ls.del(K.base);refreshHead();msg="Copie en ligne supprimée. Tes données restent sur cet appareil.";bad=false;paint()}
+    else say(accMsg(r),true);
+   });
+  }
+  lockBody(true);paint();
+ }
+
+ function askProfile(){return accountForm(false)}
+
  /* ---------- démarrage ---------- */
  function normalFlow(){
-  if(!REG||jget(K.adm))return;
+  if(!REG)return;
+  refreshHead();
+  if(jget(K.adm)){accBoot();return}
   const p=jget(K.prof);
   if(banOn())banScreen();
-  if(!p||!p.prenom||!p.nom){askProfile().then(startSync);return}
+  if(!p||!p.prenom||!p.nom){askProfile().then(()=>{startSync();accBoot();refreshHead()});return}
   const syncDue=!p.synced||Date.now()-(+ls.get(K.sent)||0)>3600e3;
   startSync();
+  accBoot();
   if(!syncDue)setTimeout(()=>checkBan(true),1200);   /* sinon l'enregistrement renvoie déjà le statut */
  }
  function boot(){
@@ -4354,7 +4918,7 @@ ${USR&&list.length>6?`<label for="usrQ">Rechercher</label><input id="usrQ" type=
   const adm=jget(K.adm);
   if(adm&&adm.url&&adm.code)addTab();
   const hash=/(^|[#&?])admin(\b|=|&|$)/.test(location.hash||"");
-  if(hash&&!(adm&&adm.code)){openUnlock().then(ok=>{if(ok)setBan(false);else normalFlow()});return}
+  if(hash&&!(adm&&adm.code)){openUnlock().then(ok=>{if(ok){setBan(false);refreshHead();accBoot()}else normalFlow()});return}
   normalFlow();
   if(REG){
    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBan(false)});
@@ -4365,7 +4929,628 @@ ${USR&&list.length>6?`<label for="usrQ">Rechercher</label><input id="usrQ" type=
   if(ss){let n=0,t0=0;ss.addEventListener("click",()=>{const now=Date.now();if(now-t0>4000)n=0;t0=now;n++;if(n>=5){n=0;if(!jget(K.adm))openUnlock()}})}
  }
  window.__maAdmin={unlock:openUnlock,sync};
+ window.__maAcc={sync:syncRun,open:openAccount,state:()=>({acc:acc(),base:getBase(),st:ST}),CRYPTO_OK,MINCODE};
  boot();
+})();
+/* v8 : tutoriel guidé (écran assombri, zone éclairée qui glisse d’une étape à l’autre), sommaire des parties, bouton « ? », correctif « Réviser mes points faibles » */
+(function(){
+ if(window.__tail27)return;window.__tail27=1;
+ const LSK="arrets_tuto",PEND="arrets_tuto_pending";
+ const MEM={};
+ const lsg=k=>{try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return MEM[k]===undefined?null:MEM[k]};
+ const lss=(k,v)=>{MEM[k]=v;try{localStorage.setItem(k,v)}catch(e){}};
+ const lsd=k=>{delete MEM[k];try{localStorage.removeItem(k)}catch(e){}};
+ const J=k=>{try{return JSON.parse(lsg(k)||"null")}catch(e){return null}};
+ const q=(s,r)=>(r||document).querySelector(s);
+ const qa=(s,r)=>[...(r||document).querySelectorAll(s)];
+ const vis=e=>!!(e&&e.isConnected&&(e.offsetWidth||e.offsetHeight||e.getClientRects().length)&&getComputedStyle(e).visibility!=="hidden");
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const frames=n=>new Promise(r=>{const f=()=>{if(--n<=0)r();else requestAnimationFrame(f)};requestAnimationFrame(f)});
+ const norm=s=>String(s||"").replace(/\s+/g," ").trim();
+
+ /* ====================================================================
+    Aides pour retrouver les éléments de l’application
+    ==================================================================== */
+ const matNow=()=>{const b=q('#mat [aria-selected="true"]');return b?b.dataset.m:"adm"};
+ const viewNow=()=>{const b=q('#nav [aria-selected="true"]');return b?b.dataset.v:"list"};
+ const CARD=()=>{const L=qa("#list article").filter(vis);return L.find(a=>/Blanco/.test(norm((q("h3",a)||{}).textContent)))||L[0]||null};
+ const inCard=s=>()=>{const c=CARD();return c?qa(s,c).filter(vis):null};
+ const h2box=(view,txt,exact)=>()=>{const h=qa("#"+view+" h2").find(e=>exact?norm(e.textContent)===txt:norm(e.textContent).indexOf(txt)===0);return h?(h.closest(".box")||h.parentElement):null};
+ const fld=id=>()=>{const e=q("#"+id);if(!vis(e))return null;const p=e.previousElementSibling;const l=(p&&p.tagName==="LABEL")?p:q('label[for="'+id+'"]');return[l,e]};
+ const flds=(...ids)=>()=>ids.flatMap(i=>{const r=fld(i)();return r?r:[]});
+ const lab=id=>()=>{const e=q("#"+id);if(!vis(e))return null;const p=e.previousElementSibling;return[(p&&p.tagName==="LABEL")?p:q('label[for="'+id+'"]'),e]};
+ const par=(sel,n)=>()=>{let e=q(sel);if(!vis(e))return null;for(let i=0;i<(n||1);i++)e=e&&e.parentElement;return e};
+ const sBox=n=>()=>{const L=qa("#viewTd > .box").filter(b=>{const h=q("h2",b);return h&&/^Séance \d/.test(norm(h.textContent))});return L.find(b=>new RegExp("^Séance "+n+"\\b").test(norm(q("h2",b).textContent)))||L[0]||null};
+ const inS=(n,f)=>()=>{const b=sBox(n)();return b?f(b):null};
+
+ async function goMat(m){
+  if(matNow()===m)return;
+  const b=q('#mat [data-m="'+m+'"]');
+  if(b){b.click();await sleep(300)}
+ }
+ async function goView(v){
+  if(viewNow()===v){return}
+  const b=q('#nav [data-v="'+v+'"]');
+  if(b&&vis(b)){b.click();await sleep(260)}
+ }
+ const editOpen=()=>!!qa("#list [data-ps]").filter(vis).length;
+ async function closeEdit(){const b=qa("#list [data-pc]").filter(vis)[0];if(b){b.click();await sleep(140)}}
+ async function setCtx(c){
+  c=c||{};const want=c.ov||null;
+  if(want!=="intro"&&q("#introOv")){const x=q("#introX");if(x)x.click();await sleep(160)}
+  if(want!=="chrono"&&q("#filov")){const x=q("#filx");if(x)x.click();await sleep(160)}
+  if(want!=="edit"&&editOpen())await closeEdit();
+  if(c.mat)await goMat(c.mat);
+  if(c.view)await goView(c.view);
+  if(c.sub){const b=q('#ksub [data-k="'+c.sub+'"]');if(b&&b.getAttribute("aria-selected")!=="true"){b.click();await sleep(260)}}
+  if(c.fr){const b=q('#frcsw [data-fc="'+c.fr+'"]');if(b&&b.getAttribute("aria-selected")!=="true"){b.click();await sleep(260)}}
+  if(want==="edit"&&!editOpen()){
+   const card=CARD(),b=card&&q("[data-pe]",card);
+   if(b){b.click();await sleep(260);try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}}
+  }
+  if(want==="chrono"&&!q("#filov")){const card=CARD(),b=card&&q("[data-fo]",card);if(b){b.click();await sleep(420)}}
+  if(want==="intro"&&!q("#introOv")){const card=CARD(),b=card&&q(".introbtn",card);if(b){b.click();await sleep(420)}}
+  if(want==="intro"&&c.itab!=null){const t=qa("#introOv .itabs button")[c.itab];if(t){t.click();await sleep(200)}}
+  if(want==="chrono"){const o=q("#filov");if(o)o.scrollTop=0}
+  if(want==="intro"){const o=q("#introOv");if(o)o.scrollTop=0}
+ }
+
+ /* ====================================================================
+    Contenu du tutoriel : 11 parties
+    ==================================================================== */
+ const L={mat:"adm",view:"list"},LE={mat:"adm",view:"list",ov:"edit"},LC={mat:"adm",view:"list",ov:"chrono"};
+ const Q={mat:"adm",view:"quiz"},P={mat:"adm",view:"prog"},F={mat:"adm",view:"fr"},T={mat:"adm",view:"td"};
+ const KL={mat:"ctr",view:"list",sub:"article"},KQ={mat:"ctr",view:"quiz"},KP={mat:"ctr",view:"prog"},KF={mat:"ctr",view:"fr",fr:"themes"};
+ const WEBU=()=>!!window.MA_WEB;
+ const dts=(...s)=>()=>{const o=s.map(x=>q(x)).filter(vis);return o.length?o:null};
+
+ const PARTS=[
+ {id:"accueil",n:"Bienvenue",d:"Les matières, les onglets et les boutons du haut.",steps:[
+  {kind:"welcome",t:"Bienvenue dans Mes arrêts",x:"Cette application t’aide à <b>apprendre tes arrêts et ton cours</b> : tu les ajoutes, tu les révises, tu t’entraînes avec des quiz et tu suis ta progression.<br><br>La visite montre chaque fonction, partie par partie. <b>Elle ne modifie jamais tes données</b> et tu peux la quitter quand tu veux : elle se rouvre avec le bouton « ? » en haut à droite.",ctx:L},
+  {t:"Deux matières",x:"Choisis ici la matière : <b>Droit administratif</b> ou <b>Droit des contrats</b>. Chacune a sa propre liste, ses quiz et sa progression.",tg:"#mat",ctx:L},
+  {t:"Enregistrer et synchroniser",x:"Tes changements sont enregistrés au fur et à mesure. <b>Enregistrer maintenant</b> réenregistre tout tout de suite (dans le fichier de l’application, ton fichier lié ou le navigateur ; sans fichier lié, une copie est aussi téléchargée). <b>Synchroniser</b> relit ton fichier lié pour récupérer les changements faits ailleurs.",tg:par("#forcesave"),ctx:L},
+  {t:"Les onglets",x:"<b>Mes arrêts</b> (« Cours » en contrats) : ta liste. <b>Quiz</b> : t’entraîner. <b>Progression</b> : suivre tes résultats. <b>Frise</b> : les arrêts rangés par notion. <b>Séances</b> : tes arrêts selon les séances de TD (Droit administratif).",tg:"#nav",ctx:L},
+  {t:"Les boutons du haut",x:"<b>?</b> rouvre ce tutoriel quand tu veux. <b>◐</b> change le thème de l’application (clair ou sombre).",tg:dts("#helpbtn","#theme"),ctx:L},
+  {t:"Où sont tes données",x:"Cette ligne, en bas de page, indique la version de l’application, <b>où sont enregistrées tes données</b> et l’heure du dernier enregistrement.",tg:"#savestat",ctx:L}
+ ]},
+ {id:"ajout",n:"Ajouter des arrêts",d:"Écrire ou coller des arrêts dans ta liste.",steps:[
+  {t:"Ajouter des arrêts",x:"Tout commence ici. Écris <b>un arrêt par ligne</b> : la juridiction, l’année, le nom, puis « : » et la portée (ce que décide l’arrêt).",tg:"#quick",ctx:L},
+  {t:"Un arrêt par ligne",x:"Par exemple : « Tribunal des conflits, 1873, Blanco : le juge administratif est compétent pour le service public ». Tu peux <b>coller plusieurs lignes d’un coup</b> ; la liste est classée par année.",tg:"#raw",ctx:L},
+  {t:"Ajouter à ma liste",x:"Les arrêts ajoutés arrivent au niveau <b>Pas appris</b>. Un arrêt déjà présent est ignoré : le message sous le bouton indique combien d’arrêts ont été ajoutés et combien de doublons ont été ignorés.",tg:"#ai",ctx:L}
+ ]},
+ {id:"liste",n:"Ta liste",d:"Chercher, filtrer, changer les niveaux, réviser.",steps:[
+  {t:"À apprendre aujourd’hui",x:"Indique <b>combien d’arrêts</b> tu veux et <b>dans quelle catégorie</b> piocher, puis « Tirer au hasard » : l’application choisit pour toi les arrêts à travailler aujourd’hui. Les arrêts appris qui reviennent à réviser passent en premier.",tg:"#today",ctx:L},
+  {t:"Choisir par leur nom",x:"Tape un nom ou une année (Blanco, Benjamin, 1933), coche les arrêts voulus : « Réviser la sélection » les affiche dans ta liste, « Quiz sur la sélection » t’interroge dessus et « Tout vider » efface la sélection.",tg:dts("#nmbox summary","#nmq"),ctx:L,op:()=>[q("#nmbox")]},
+  {t:"Chercher",x:"Tape un nom, une année ou un mot de la portée pour <b>filtrer la liste</b>. Le menu juste dessous limite l’affichage à une notion du cours.",tg:dts("#sq","#stag"),ctx:L},
+  {t:"Filtrer par niveau",x:"Touche un niveau pour n’afficher que les arrêts <b>Pas appris</b>, <b>Moyennement</b>, <b>Appris</b> ou <b>À préciser</b>. Le nombre entre parenthèses indique combien il y en a.",tg:"#filters",ctx:L},
+  {t:"Nombre et ordre",x:"Le compteur indique combien d’arrêts s’affichent. Le bouton de droite <b>inverse l’ordre</b> : du plus ancien au plus récent, ou l’inverse.",tg:dts("#count","#order"),ctx:L},
+  {t:"Une carte par arrêt",x:"Chaque arrêt a sa carte : le nom, la juridiction, l’année, puis la <b>portée</b>, c’est-à-dire la règle posée par la décision. Si l’arrêt est classé dans la frise, sa notion apparaît sous le titre.",tg:()=>CARD(),ctx:L},
+  {t:"Les pastilles",x:"Le badge indique ton <b>niveau</b> : Pas appris, Moyennement, Appris ou À préciser. « À revoir » apparaît quand un arrêt appris revient au programme ; « Point faible » quand tu le rates souvent.",tg:inCard(".badge"),ctx:L},
+  {t:"Fiche complète",x:"Touche « Fiche complète » pour déplier les <b>faits</b>, le <b>problème de droit</b>, la <b>solution</b>, les <b>liens</b> et les <b>mots-clés</b> qui ont été renseignés.",tg:()=>{const c=CARD();return c?qa("details",c).filter(vis).slice(0,1):null},ctx:L,op:()=>{const c=CARD();return c?qa("details",c).slice(0,1):[]}},
+  {t:"Les boutons de la carte",x:"<b>Je m’en souviens</b> passe l’arrêt en « Appris » et programme sa prochaine révision ; <b>Oublié</b> le met en « Moyennement ». Les boutons « Passer en… » choisissent un niveau directement. « Supprimer » demande une seconde touche pour confirmer.",tg:inCard(".acts"),ctx:L}
+ ]},
+ {id:"modif",n:"Modifier une fiche",d:"Compléter ou corriger les informations d’un arrêt.",steps:[
+  {t:"Modifier la fiche",x:"Ce bouton ouvre l’<b>édition de l’arrêt</b> : tu peux corriger ou compléter chaque information. (Dans cette visite, rien n’est enregistré.)",tg:inCard("[data-pe]"),ctx:L},
+  {t:"Nom, juridiction, année",x:"Le nom, la juridiction (CE, TC, Cass.…) et l’année servent à <b>classer l’arrêt</b> dans ta liste et dans les chronologies.",tg:flds("f_nom","f_jur","f_date"),ctx:LE},
+  {t:"La portée",x:"C’est la règle posée par l’arrêt, en une ou deux phrases. <b>C’est elle que les quiz utilisent</b> pour t’interroger.",tg:fld("f_portee"),ctx:LE},
+  {t:"Faits, problème de droit, solution",x:"Les trois temps d’une fiche d’arrêt. Ils s’affichent ensuite dans « Fiche complète » sur la carte.",tg:flds("f_faits","f_probleme","f_solution"),ctx:LE},
+  {t:"Liens et mots-clés",x:"« Liens » : les articles ou arrêts liés. « Mots-clés » : sépare-les par des virgules ; ils servent à <b>ranger automatiquement</b> l’arrêt dans la frise.",tg:flds("f_liens","f_tags"),ctx:LE},
+  {t:"Les filiations",x:"Une par ligne, sous la forme « relation : arrêt », par exemple « précise : Labonne ». Elles <b>relient cet arrêt aux autres</b> et alimentent sa chronologie.",tg:fld("f_fil"),ctx:LE},
+  {t:"Classement dans la frise",x:"Par défaut, « Automatique (d’après les mots clés) ». Tu peux aussi choisir toi-même la notion, et la sous-notion, où l’arrêt est rangé dans la frise.",tg:fld("f_sc"),ctx:LE},
+  {t:"Séance de TD",x:"« Selon la plaquette » garde le classement de la plaquette de TD. Tu peux aussi imposer <b>une séance précise</b>, ou choisir « Aucune séance (hors plaquette) ».",tg:fld("f_sd"),ctx:LE},
+  {t:"Enregistrer ou annuler",x:"<b>Enregistrer</b> garde tes changements ; <b>Annuler</b> referme la fiche sans rien modifier.",tg:dts("#list [data-ps]","#list [data-pc]"),ctx:LE}
+ ]},
+ {id:"chrono",n:"Chronologies",d:"Les filiations entre arrêts, du plus ancien au plus récent.",steps:[
+  {t:"Voir la chronologie",x:"Ce bouton ouvre la <b>chronologie de l’arrêt</b> : tous les arrêts qui lui sont liés par des filiations, du plus ancien au plus récent.",tg:inCard("[data-fo]"),ctx:L},
+  {t:"L’en-tête de la chronologie",x:"En haut : l’arrêt de départ, le nombre d’arrêts liés et la période couverte. « ← Retour » te ramène à ta liste.",tg:()=>{const o=q("#filov");return o?o.firstElementChild:null},ctx:LC},
+  {t:"Une ligne par arrêt",x:"La pastille est <b>colorée selon ton niveau</b>. Les notions du cours qui se rattachent à l’arrêt sont indiquées avec lui. Touche un nom pour <b>passer à la chronologie de cet arrêt</b>.",tg:()=>{const o=q("#filov");const c=o&&qa(".filcard",o).filter(vis);return c&&c.length?c.slice(0,2):null},ctx:LC},
+  {t:"La frise par notion",x:"L’onglet « Frise » range <b>tous les arrêts par notion</b>, puis par sous-notion, du plus ancien au plus récent. Touche un arrêt pour voir sa chronologie détaillée.",tg:h2box("viewFr","Frise des arrêts"),ctx:F},
+  {t:"Choisir une notion",x:"Le menu « Notion » permet de ne voir qu’une seule notion, ou « Toutes les notions ».",tg:lab("frn"),ctx:F},
+  {t:"Lire une entrée",x:"Chaque entrée donne l’année, le nom et les mots-clés. <b>↲</b> signale un arrêt plus récent lié à celui-ci (« Cadot (1889) complète cet arrêt ») ; <b>↳</b> un arrêt plus ancien auquel celui-ci se rattache (« complète Blanco »).",tg:()=>{const a=qa("#viewFr .arret").filter(vis);return a.find(x=>/Blanco/.test(x.textContent))||a[0]||null},ctx:F}
+ ]},
+ {id:"intro",n:"Intro & cas pratique",d:"Introduction de commentaire, fiche et méthode du cas pratique.",steps:[
+  {t:"Intro & cas pratique",x:"Ce bouton, présent sur chaque arrêt, ouvre un <b>module de méthode</b> : une introduction de commentaire d’arrêt, la fiche avec ses sources et des repères pour le cas pratique.",tg:inCard(".introbtn"),ctx:L},
+  {t:"Trois onglets",x:"<b>Intro de commentaire</b> : une introduction rédigée et une annonce de plan. <b>Fiche &amp; sources</b> : faits, procédure, problème de droit, solution, portée et sources vérifiées. <b>Cas pratique</b> : quand mobiliser l’arrêt, règle, conditions, limites et modèle de syllogisme.",tg:()=>{const o=q("#introOv");return o?q(".itabs",o):null},ctx:{mat:"adm",view:"list",ov:"intro",itab:0}},
+  {t:"L’introduction rédigée",x:"Elle va de l’accroche à l’annonce de plan. Quand elle est disponible, le bouton « Copier l’introduction » la copie pour que tu la colles où tu veux. Si l’introduction d’un arrêt n’est pas encore rédigée, un message te l’indique.",tg:()=>{const o=q("#introOv");if(!o)return null;const t=q("#introTxt",o)||q("#introBody",o);return[t,q("#introCopy",o)].filter(Boolean)},ctx:{mat:"adm",view:"list",ov:"intro",itab:0}},
+  {t:"Fiche et cas pratique",x:"Les deux autres onglets servent de <b>fiche de révision</b> et de <b>méthode</b> : ils rappellent comment raisonner et à quelles conditions l’arrêt s’applique. Le bouton « ✕ Fermer » referme le module.",tg:()=>{const o=q("#introOv");return o?q(".itabs",o):null},ctx:{mat:"adm",view:"list",ov:"intro",itab:2}}
+ ]},
+ {id:"quiz",n:"Quiz",d:"Sept types de quiz et leurs réglages.",steps:[
+  {t:"Préparer un quiz",x:"Un quiz se prépare en quatre temps : <b>① les séances</b>, <b>② les couleurs</b>, <b>③ le type et le nombre de questions</b>, <b>④ « Commencer »</b>.",tg:()=>{const c=q("#qsc");return c?[c.children[0],c.children[1]].filter(Boolean):null},ctx:Q},
+  {t:"① Les séances",x:"Coche les séances à tester ; le nombre d’arrêts est indiqué à côté de chacune. <b>Aucune séance cochée = toutes les séances.</b>",tg:()=>{const c=q("#qsc");const l=c?qa(":scope > label",c).filter(vis):[];return l.length?l:null},ctx:Q},
+  {t:"② Les couleurs",x:"Coche les niveaux à tester : <b>rouge</b> (Pas appris), <b>orange</b> (Moyennement), <b>vert</b> (Appris). Aucune couleur cochée = toutes. « Seulement mes points faibles » ne garde que les arrêts <b>ratés plusieurs fois</b>.",tg:"#qcol",ctx:Q},
+  {t:"Le récapitulatif",x:"Cette ligne se met à jour à chaque choix : elle annonce <b>combien d’arrêts seront testés</b> avec tes réglages.",tg:"#qsn",ctx:Q},
+  {t:"③ Le type de quiz",x:"<b>QCM</b> : choisir la bonne réponse. <b>Vrai ou faux</b> sur la portée. <b>Remettre des arrêts dans l’ordre chronologique</b>. <b>Retrouver l’arrêt et l’année</b> à partir de sa portée.",tg:lab("qmode"),ctx:Q},
+  {t:"Les types à rédiger",x:"<b>Rappel libre</b> : tu retrouves la portée de mémoire (tu peux l’écrire), tu touches « Voir la réponse », puis tu te notes. <b>Cas pratique guidé</b> : tu cites plusieurs arrêts. <b>Cartes à retourner</b> : touche la carte pour la retourner.",tg:lab("qmode"),ctx:Q},
+  {t:"Nombre de questions",x:"Indique le nombre de questions, ou touche <b>« Tout faire »</b> pour tester tous les arrêts retenus.",tg:()=>{const n=q("#qn");if(!vis(n))return null;const r=n.closest(".row")||n.parentElement;return[r.previousElementSibling&&r.previousElementSibling.tagName==="LABEL"?r.previousElementSibling:null,r].filter(Boolean)},ctx:Q},
+  {t:"Faire monter mes niveaux",x:"Si cette case est cochée, quand tu te notes bien en <b>rappel libre</b>, l’arrêt <b>monte de niveau</b>. Un quiz ne fait jamais redescendre un niveau et laisse « À préciser » tel quel.",tg:par("#qup"),ctx:Q},
+  {t:"④ Commencer",x:"« Commencer » lance le quiz : tu vois « Question X sur N » et ton score. À la fin, tu peux <b>refaire les ratés</b>. Chaque réponse compte : les arrêts ratés plusieurs fois deviennent des <b>points faibles</b>.<br>Cette visite ne lance aucun quiz.",tg:par("#qgo"),ctx:Q}
+ ]},
+ {id:"prog",n:"Progression et examen",d:"Niveaux, régularité, points faibles, révisions, examen.",steps:[
+  {t:"Ta progression",x:"Le nombre d’arrêts appris sur le total, puis la répartition entre <b>Pas appris</b>, <b>Moyennement</b>, <b>Appris</b> et <b>À préciser</b>, avec des barres.",tg:h2box("viewProg","Progression",true),ctx:P},
+  {t:"Une roue par séance",x:"Une roue par séance de la plaquette de TD montre <b>la part des arrêts de la séance selon leur niveau</b>. Touche une roue pour ouvrir la séance. Le bouton du bas affiche ou masque les roues.",tg:h2box("viewProg","Progression par séance"),ctx:P},
+  {t:"Régularité",x:"Le nombre de <b>jours de suite</b> où tu as travaillé et tes actions du jour, avec un graphique des 14 derniers jours : quiz, niveaux changés et révisions.",tg:h2box("viewProg","Régularité"),ctx:P},
+  {t:"Points faibles",x:"Les arrêts que tu <b>rates plusieurs fois</b>, avec le nombre d’échecs. « Réviser mes points faibles » t’emmène dans le Quiz, réglé sur eux.",tg:h2box("viewProg","Points faibles"),ctx:P},
+  {t:"À revoir",x:"Un arrêt « Appris » <b>revient à réviser après 3, 7, 21 puis 60 jours</b>. Cette zone compte ceux qui sont à revoir aujourd’hui.",tg:h2box("viewProg","À revoir"),ctx:P},
+  {t:"La date de l’examen",x:"Choisis la <b>date de ton examen</b> pour voir un compte à rebours.",tg:lab("exd"),ctx:P},
+  {t:"Séances prises en compte",x:"Coche les séances au programme : pour chacune, l’application indique <b>combien d’arrêts il te reste à apprendre</b> sur le total. « Tout cocher » et « Tout décocher » vont plus vite. Une fois la date choisie, tu lis « Il te reste X arrêts à apprendre, soit environ Y par jour ».",tg:"#exsc",ctx:P}
+ ]},
+ {id:"td",n:"Séances de TD",d:"Tes arrêts rangés selon la plaquette de TD.",steps:[
+  {t:"L’onglet « Séances »",x:"Tes arrêts sont rangés <b>séance par séance</b>, comme dans la plaquette de TD. Coche les séances que tu veux réviser.",tg:h2box("viewTd","Mes arrêts par séance de TD"),ctx:T},
+  {t:"La barre du haut",x:"Elle <b>reste en haut quand tu défiles</b>. Elle indique le nombre d’arrêts concernés, permet de chercher un arrêt, de filtrer par niveau (« Afficher ») et d’<b>ignorer les arrêts déjà appris</b>.",tg:"#tdbar",ctx:T},
+  {t:"Une séance",x:"Le titre de la séance, la case <b>« Réviser la séance N »</b>, le nombre d’arrêts que tu as (et combien sont appris), puis l’exercice prévu à la plaquette.",tg:inS(2,b=>[q("h2",b),q("p.mute",b)].filter(Boolean)),ctx:T},
+  {t:"Les grands arrêts",x:"Sous « Grands arrêts de la séance », chaque arrêt a sa case <b>« Réviser cet arrêt »</b> : tu peux donc choisir arrêt par arrêt.",tg:inS(2,b=>{const a=q(".arret",b);return[q("h3",b),a&&q("input[data-ar]",a),a&&a.children[1]].filter(Boolean)}),ctx:T},
+  {t:"Changer le niveau",x:"Pas appris, Moyennement, Appris, À préciser : touche un niveau pour le donner à l’arrêt <b>sans quitter la séance</b>.",tg:inS(2,b=>{const a=q(".arret",b);return a?q(".lvrow",a):null}),ctx:T},
+  {t:"Déplacer un arrêt",x:"Le menu <b>« Déplacer vers… »</b> change l’arrêt de séance ; « Retirer de la séance N » le sort de la séance.",tg:inS(2,b=>{const a=q(".arret",b);return a?q(".mvrow",a):null}),ctx:T},
+  {t:"Réviser une séance",x:"<b>Voir ces arrêts dans ma liste</b> affiche les arrêts de la séance dans « Mes arrêts » ; <b>Quiz sur cette séance</b> ouvre le Quiz sur ces arrêts.",tg:inS(2,b=>{const x=q("[data-tdl]",b);return x?x.parentElement:null}),ctx:T},
+  {t:"Ce qui manque et ce qui est hors plaquette",x:"« Dans la plaquette mais pas dans ton application » liste les arrêts cités en TD que tu n’as pas encore ajoutés. « Hors plaquette » regroupe tes arrêts que la plaquette ne cite pas.",tg:()=>{const b=sBox(2)();const d=b&&q("details",b);if(d&&vis(d))return d;const h=qa("#viewTd > .box").find(x=>/^Hors plaquette/.test(norm((q("h2",x)||{}).textContent)));return h?q("h2",h):null},ctx:T,op:()=>{const b=sBox(2)();return b?qa("details",b).slice(0,1):[]}}
+ ]},
+ {id:"contrats",n:"Droit des contrats",d:"Articles, post-it, définitions et quiz de contrats.",steps:[
+  {t:"Changer de matière",x:"Touche <b>« Droit des contrats »</b> : toute l’application passe sur cette matière, avec son propre cours, ses quiz et sa progression.",tg:'#mat [data-m="ctr"]',ctx:L},
+  {t:"Les onglets du cours",x:"« <b>Cours</b> » remplace « Mes arrêts ». « Quiz », « Progression » et « Frise » restent ; l’onglet « Séances » n’existe qu’en Droit administratif.",tg:"#nav",ctx:KL},
+  {t:"Cinq rubriques",x:"<b>Séances</b>, <b>Articles</b>, <b>Définitions</b>, <b>Arrêts</b>, <b>Méthodes</b> : touche une rubrique pour changer de liste. Le nombre d’éléments est indiqué.",tg:"#ksub",ctx:KL},
+  {t:"Noté dans mon Code civil",x:"Sur chaque article, la case <b>« Noté code civil »</b> te permet de pointer les articles que tu as déjà annotés avec des post-it dans ton propre Code civil.",tg:()=>{const c=CARD();return c?q("label.annbox",c):null},ctx:KL},
+  {t:"Post-it et filtre",x:"La ligne du haut compte les articles notés. Le menu filtre par <b>couleur de post-it</b> ou « Hors Code civil », et « Voir seulement les non notés » isole ceux qu’il te reste à annoter. La légende associe chaque couleur à sa notion.",tg:"#annbar",ctx:KL},
+  {t:"Tirer au hasard",x:"Comme en Droit administratif, « À apprendre aujourd’hui » pioche au hasard ; ici, le menu permet de choisir le <b>type d’élément</b> : séances, articles, définitions, arrêts ou méthodes.",tg:"#today",ctx:KL},
+  {t:"Une carte d’article",x:"Chaque élément a sa carte : niveau, post-it, séance, résumé. « Définitions et arrêts liés » se déplie pour relire les définitions rattachées. Les boutons « Passer en… » changent le niveau ; « Modifier » ouvre l’édition.",tg:()=>CARD(),ctx:KL},
+  {t:"Quiz de contrats",x:"Cinq types : <b>QCM</b> ; <b>Vrai ou faux sur le texte</b> ; <b>Rappel libre</b> (retrouver le texte de mémoire) ; <b>Plan du Code civil</b> (dans quelle partie se trouve cet article ?) ; <b>Cartes à retourner</b>.",tg:lab("qmode"),ctx:KQ},
+  {t:"Progression des contrats",x:"Même principe qu’en Droit administratif : les éléments appris sur le total, la régularité, les points faibles, les révisions à faire et la date de l’examen.",tg:h2box("viewProg","Progression",true),ctx:KP},
+  {t:"Trois frises",x:"<b>Arrêts par thème</b>, <b>Termes et arrêts</b> et <b>Plan du Code civil</b> : trois façons de parcourir le cours.",tg:"#frcsw",ctx:KF}
+ ]},
+ {id:"sauvegarde",n:"Sauvegarde et compte",d:"Exporter, importer, lier un fichier, code confidentiel.",steps:[
+  {t:"Exporter et importer",x:"<b>Exporter ma liste</b> télécharge un fichier avec tous tes arrêts et leurs niveaux : c’est ta sauvegarde. <b>Importer une liste</b> recharge un fichier exporté, par exemple sur un autre appareil.",tg:par("#exp"),ctx:L},
+  {t:"Le rappel de sauvegarde",x:"Cette ligne te rappelle <b>quand tu as exporté pour la dernière fois</b> (ou indique le dossier de sauvegarde automatique, selon la version de l’application).",tg:"#bkinfo",ctx:L},
+  {t:"Lier un fichier",x:"Sur Chrome, Edge ou Opera, « Lier un fichier » relie l’application à un fichier de ton ordinateur : elle y <b>écrit à chaque changement</b>. Choisis un nouveau nom la première fois.",tg:"#fsbox",ctx:L},
+  {t:"Mon compte",x:"Le bouton <b>Compte</b> te permet de protéger ta session avec un <b>code confidentiel</b> (au moins 6 caractères). Tes arrêts et ta progression sont alors <b>synchronisés, chiffrés, sur tous tes appareils</b> : tu te connectes avec ton prénom, ton nom et ton code. Sans code, tes données restent sur cet appareil.",tg:"#acctbtn",ctx:L},
+  {t:"Bon à savoir",x:"Ton code <b>n’est jamais envoyé</b> et personne ne peut le récupérer : si tu l’oublies, la personne qui gère l’application peut seulement effacer ta copie en ligne. Dans la fenêtre « Compte », tu peux synchroniser, changer ton code, te déconnecter ou supprimer ta copie en ligne.",tg:"#acctbtn",ctx:L}
+ ]}
+ ];
+ PARTS.forEach((p,i)=>{p.i=i;p.steps.forEach(s=>{s.part=p})});
+
+ /* ====================================================================
+    Style
+    ==================================================================== */
+ function css(){
+  if(q("#tuCss"))return;
+  const s=document.createElement("style");s.id="tuCss";
+  s.textContent=`
+#hbtns{flex:none}#hbtns button{flex:none;white-space:nowrap}
+#helpbtn{min-width:44px;font-weight:800;position:relative}
+#helpbtn.tuNew::after{content:"";position:absolute;top:5px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--o,#f0922b);box-shadow:0 0 0 2px var(--card,#fff)}
+@media(max-width:440px){header h1{font-size:1.6rem}#hbtns{gap:6px!important}#hbtns button{padding-left:10px;padding-right:10px}#helpbtn{min-width:40px}}
+#tuRoot{position:fixed;inset:0;z-index:100100;pointer-events:none;font-family:inherit}
+#tuShield{position:fixed;inset:0;pointer-events:auto;touch-action:none;background:transparent}
+#tuHole{position:fixed;left:0;top:0;width:0;height:0;border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(6,10,20,.76);transition:left .42s cubic-bezier(.4,0,.2,1),top .42s cubic-bezier(.4,0,.2,1),width .42s cubic-bezier(.4,0,.2,1),height .42s cubic-bezier(.4,0,.2,1),border-radius .3s}
+#tuHole::before{content:"";position:absolute;left:-3px;top:-3px;right:-3px;bottom:-3px;border-radius:inherit;border:2px solid var(--acc,#2f6bff);box-shadow:0 0 0 4px rgba(47,107,255,.22),0 0 26px rgba(47,107,255,.5);transition:opacity .25s}
+#tuHole::after{content:"";position:absolute;left:-3px;top:-3px;right:-3px;bottom:-3px;border-radius:inherit;border:2px solid var(--acc,#2f6bff);opacity:0;animation:tuPulse 2s ease-out infinite}
+#tuHole.none::before,#tuHole.none::after{opacity:0;animation:none}
+@keyframes tuPulse{0%{left:-3px;top:-3px;right:-3px;bottom:-3px;opacity:.85}100%{left:-15px;top:-15px;right:-15px;bottom:-15px;opacity:0}}
+#tuCard{position:fixed;left:12px;top:12px;pointer-events:auto;background:var(--card,#fff);color:var(--ink,#14213d);border:1px solid var(--line,#d6deea);border-radius:18px;box-shadow:0 22px 60px rgba(0,0,0,.5);padding:14px 16px 12px;width:min(392px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;transition:left .42s cubic-bezier(.4,0,.2,1),top .42s cubic-bezier(.4,0,.2,1),opacity .18s;opacity:0}
+#tuCard.on{opacity:1}
+#tuCard .tuTop{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+#tuCard .tuPart{flex:1;min-width:0;font:700 .84rem/1.2 inherit;color:var(--acc,#2f6bff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tuCard .tuCnt{flex:none;font-size:.8rem;color:var(--mute,#5c6b85);font-variant-numeric:tabular-nums}
+#tuCard .tuX{flex:none;border:0;background:transparent;color:var(--mute,#5c6b85);font-size:1.15rem;line-height:1;width:34px;height:34px;border-radius:10px;cursor:pointer;margin:-6px -8px -6px 0}
+#tuCard .tuX:hover{background:var(--bg,#eef2f7)}
+#tuCard .tuBar{height:4px;border-radius:4px;background:var(--line,#d6deea);margin:0 0 10px;overflow:hidden}
+#tuCard .tuBar i{display:block;height:100%;background:var(--acc,#2f6bff);border-radius:4px;transition:width .4s}
+#tuCard h3{margin:0 0 6px;font:700 1.18rem/1.25 "Bricolage Grotesque",system-ui,sans-serif}
+#tuCard p{margin:0;font-size:.98rem;line-height:1.5}
+#tuCard .tuAct{display:flex;align-items:center;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+#tuCard .tuAct .sp{flex:1}
+#tuCard button.tuB{font:600 15px inherit;font-family:inherit;border:0;border-radius:11px;padding:11px 16px;min-height:44px;cursor:pointer;background:var(--acc,#2f6bff);color:var(--acc-ink,#fff)}
+#tuCard button.tuB.g{background:transparent;color:var(--ink,#14213d);border:1px solid var(--line,#d6deea)}
+#tuCard button.tuB[disabled]{opacity:.4;cursor:default}
+#tuCard button.tuL{border:0;background:transparent;color:var(--mute,#5c6b85);font:600 .86rem inherit;font-family:inherit;text-decoration:underline;cursor:pointer;padding:10px 4px;min-height:44px}
+#tuCard :focus-visible{outline:3px solid var(--acc,#2f6bff);outline-offset:2px}
+#tuMenu{position:fixed;inset:0;z-index:100090;background:rgba(6,10,20,.66);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(18px,env(safe-area-inset-top,0px)) 12px 28px}
+#tuMenu .tuMbox{width:100%;max-width:560px;background:var(--card,#fff);color:var(--ink,#14213d);border:1px solid var(--line,#d6deea);border-radius:18px;padding:16px;margin-top:3vh;box-shadow:0 22px 60px rgba(0,0,0,.45)}
+#tuMenu h2{margin:0;font:700 1.35rem "Bricolage Grotesque",system-ui,sans-serif}
+#tuMenu .tuMtop{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+#tuMenu .tuMtop h2{flex:1}
+#tuMenu .tuItem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line,#d6deea);background:var(--bg,#eef2f7);color:var(--ink,#14213d);border-radius:14px;padding:11px 12px;margin:8px 0 0;cursor:pointer;font:inherit;font-family:inherit;min-height:54px}
+#tuMenu .tuItem:hover{border-color:var(--acc,#2f6bff)}
+#tuMenu .tuNum{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc,#2f6bff);color:var(--acc-ink,#fff);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+#tuMenu .tuItem.ok .tuNum{background:var(--v,#1f8a5b);color:#fff}
+#tuMenu .tuTx{flex:1;min-width:0}
+#tuMenu .tuTx b{display:block;font-size:1rem}
+#tuMenu .tuTx span{display:block;font-size:.86rem;color:var(--mute,#5c6b85);line-height:1.35}
+#tuMenu .tuTick{flex:none;font-size:.8rem;color:var(--v,#1f8a5b);font-weight:700}
+#tuMenu .tuGo{width:100%;margin:12px 0 4px}
+@media(prefers-reduced-motion:reduce){#tuHole,#tuCard{transition:none!important}#tuHole::after{animation:none!important}}
+`;
+  document.head.appendChild(s);
+ }
+
+ /* ====================================================================
+    Moteur
+    ==================================================================== */
+ let R=null;
+ const state=()=>J(LSK)||{v:1,done:[],t:0};
+ const saveState=o=>{o.v=1;o.t=Date.now();lss(LSK,JSON.stringify(o))};
+
+ function resolve(tg){
+  if(!tg)return null;
+  let v=typeof tg==="function"?tg():tg;
+  if(!v)return null;
+  const one=x=>{
+   if(!x)return[];
+   if(typeof x==="string"){const e=q(x);return vis(e)?[e]:[]}
+   if(x instanceof Element)return vis(x)?[x]:[];
+   if(Array.isArray(x)||(typeof x.length==="number"&&!x.tagName))return[...x].flatMap(one);
+   return[];
+  };
+  v=one(v);
+  return v.length?v:null;
+ }
+ function unionRect(els){
+  let l=1e9,t=1e9,r=-1e9,b=-1e9;
+  els.forEach(e=>{const k=e.getBoundingClientRect();if(!k.width&&!k.height)return;l=Math.min(l,k.left);t=Math.min(t,k.top);r=Math.max(r,k.right);b=Math.max(b,k.bottom)});
+  if(l>r)return null;
+  return{left:l,top:t,right:r,bottom:b,width:r-l,height:b-t};
+ }
+ function scroller(el){
+  let e=el.parentElement;
+  while(e&&e!==document.body&&e!==document.documentElement){
+   const o=getComputedStyle(e).overflowY;
+   if((o==="auto"||o==="scroll")&&e.scrollHeight>e.clientHeight+2)return e;
+   e=e.parentElement;
+  }
+  return document.scrollingElement||document.documentElement;
+ }
+ function doScroll(el,dy){
+  const sc=scroller(el);
+  if(sc===document.scrollingElement||sc===document.documentElement)window.scrollBy(0,dy);else sc.scrollTop+=dy;
+ }
+ const VW=()=>document.documentElement.clientWidth||innerWidth;
+ const VH=()=>innerHeight;
+
+ function build(){
+  css();
+  const root=document.createElement("div");root.id="tuRoot";
+  root.innerHTML=`<div id="tuShield"></div><div id="tuHole" class="none"></div><div id="tuCard" role="dialog" aria-modal="true" aria-labelledby="tuT" aria-describedby="tuX"></div>`;
+  document.body.appendChild(root);
+  const stop=e=>{e.preventDefault();e.stopPropagation()};
+  const sh=q("#tuShield",root);
+  ["wheel","touchmove"].forEach(n=>sh.addEventListener(n,stop,{passive:false}));
+  const card=q("#tuCard",root);
+  ["wheel","touchmove"].forEach(n=>card.addEventListener(n,e=>{if(card.scrollHeight<=card.clientHeight+1)e.preventDefault();e.stopPropagation()},{passive:false}));
+  return root;
+ }
+
+ function place(hole,card){
+  const vw=VW(),vh=VH(),m=12,gap=14;
+  const cw=card.offsetWidth,ch=card.offsetHeight;
+  let left,top,sheet=false;
+  if(!hole){left=(vw-cw)/2;top=(vh-ch)/2}
+  else{
+   const below=vh-(hole.t+hole.h)-gap-m,above=hole.t-gap-m;
+   if(ch<=below){top=hole.t+hole.h+gap;left=hole.l+hole.w/2-cw/2}
+   else if(ch<=above){top=hole.t-gap-ch;left=hole.l+hole.w/2-cw/2}
+   else if(vw-(hole.l+hole.w)-gap-m>=cw){left=hole.l+hole.w+gap;top=Math.max(m,Math.min(vh-ch-m,hole.t+hole.h/2-ch/2))}
+   else if(hole.l-gap-m>=cw){left=hole.l-gap-cw;top=Math.max(m,Math.min(vh-ch-m,hole.t+hole.h/2-ch/2))}
+   else{sheet=true;top=vh-ch-m;left=(vw-cw)/2}
+  }
+  left=Math.max(m,Math.min(vw-cw-m,left));top=Math.max(m,Math.min(vh-ch-m,top));
+  card.style.left=Math.round(left)+"px";card.style.top=Math.round(top)+"px";
+  return{left,top,sheet,ch};
+ }
+ function holeRect(r,pad){
+  const vw=VW(),vh=VH();
+  const l=Math.max(4,r.left-pad),t=Math.max(4,r.top-pad),rr=Math.min(vw-4,r.right+pad),bb=Math.min(vh-4,r.bottom+pad);
+  return{l,t,w:Math.max(0,rr-l),h:Math.max(0,bb-t)};
+ }
+ function setHole(h){
+  const e=q("#tuHole");if(!e)return;
+  if(!h){const vw=VW(),vh=VH();e.classList.add("none");e.style.left=vw/2+"px";e.style.top=vh/2+"px";e.style.width="0px";e.style.height="0px";return}
+  e.classList.remove("none");
+  e.style.left=Math.round(h.l)+"px";e.style.top=Math.round(h.t)+"px";e.style.width=Math.round(h.w)+"px";e.style.height=Math.round(h.h)+"px";
+  e.style.borderRadius=(h.h<64?12:16)+"px";
+ }
+
+ function flatten(ids){
+  const out=[];
+  ids.forEach(id=>{const p=PARTS.find(x=>x.id===id);if(!p)return;p.steps.forEach((s,i)=>out.push({part:p,step:s,k:i}))});
+  return out;
+ }
+
+ function paintCard(f,i){
+  const card=q("#tuCard");if(!card)return;
+  const p=f.part,n=p.steps.length;
+  const nextF=R.flat[i+1],lastOfRun=i===R.flat.length-1,lastOfPart=!nextF||nextF.part!==p;
+  const welcome=f.step.kind==="welcome"&&R.auto;
+  const hint=!!f.step.hint;
+  let nextLab="Suivant";
+  if(welcome)nextLab="Commencer la visite";
+  else if(hint)nextLab="Compris";
+  else if(lastOfRun)nextLab=R.back?"Retour au sommaire":"Terminer";
+  else if(lastOfPart)nextLab="Partie suivante";
+  const showPrev=i>0&&!welcome&&!hint;
+  const pct=Math.round(((f.k+1)/n)*100);
+  card.innerHTML=
+   `<div class="tuTop"><span class="tuPart">${hint?"Tutoriel":"Partie "+(p.i+1)+" · "+esc(p.n)}</span>${hint?"":`<span class="tuCnt">${f.k+1} / ${n}</span>`}<button type="button" class="tuX" id="tuClose" aria-label="Fermer le tutoriel" title="Fermer">✕</button></div>`
+   +(hint?"":`<div class="tuBar"><i style="width:${pct}%"></i></div>`)
+   +`<h3 id="tuT">${f.step.t}</h3><p id="tuX">${f.step.x}</p>`
+   +`<div class="tuAct">`
+   +(hint||welcome?"":`<button type="button" class="tuL" id="tuSkip">Passer le tutoriel</button><span class="sp"></span>`)
+   +(welcome?`<button type="button" class="tuL" id="tuSkip">Passer</button><button type="button" class="tuB g" id="tuMenuBtn">Choisir une partie</button>`:"")
+   +(hint||welcome?"":`<button type="button" class="tuB g" id="tuPrev"${showPrev?"":" disabled"}>Précédent</button>`)
+   +`<button type="button" class="tuB" id="tuNext">${nextLab}</button></div>`;
+  const on=(id,fn)=>{const b=q(id,card);if(b)b.onclick=fn};
+  on("#tuNext",()=>go(R.i+1,1));
+  on("#tuPrev",()=>go(R.i-1,-1));
+  on("#tuSkip",()=>skip());
+  on("#tuClose",()=>skip());
+  on("#tuMenuBtn",()=>{const b=R.back;close(true).then(()=>openMenu())});
+ }
+ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+ function applyOpen(st){
+  const want=(st&&st.op?st.op():[]).filter(Boolean);
+  R.opened=R.opened||[];
+  R.opened=R.opened.filter(o=>{
+   if(want.includes(o.el))return true;
+   if(o.el.isConnected)o.el.open=o.was;
+   return false;
+  });
+  want.forEach(el=>{if(!R.opened.some(o=>o.el===el)){R.opened.push({el,was:el.open});el.open=true}});
+ }
+
+ async function show(i){
+  const f=R.flat[i],st=f.step;
+  const card=q("#tuCard"),root=q("#tuRoot");
+  if(!card)return false;
+  card.classList.remove("on");
+  await setCtx(st.ctx||{});
+  applyOpen(st);
+  await sleep(90);
+  let els=null;
+  if(st.tg){els=resolve(st.tg);if(!els)return false}
+  /* faire défiler pour que la zone soit bien visible */
+  let r=els?unionRect(els):null;
+  if(els&&!r)return false;
+  if(r){
+   const vh=VH();
+   if(!(r.top>=56&&r.bottom<=vh*0.6)){
+    const tall=r.height>vh*0.5;
+    const want=tall?72:Math.max(64,Math.min(120,vh*0.14));
+    doScroll(els[0],r.top-want);
+    await frames(3);
+    els=resolve(st.tg)||els;r=unionRect(els)||r;
+   }
+  }
+  R.i=i;R.cur={els,st};
+  paintCard(f,i);
+  await frames(1);
+  layout(true);
+  card.classList.add("on");
+  const nb=q("#tuNext",card);if(nb)try{nb.focus({preventScroll:true})}catch(e){}
+  return true;
+ }
+ function layout(){
+  if(!R||!R.cur)return;
+  const card=q("#tuCard");if(!card)return;
+  const st=R.cur.st;
+  let els=st.tg?resolve(st.tg):null;
+  let hole=null;
+  if(st.tg){
+   if(!els)els=R.cur.els;
+   const r=els?unionRect(els):null;
+   if(r)hole=holeRect(r,st.pad==null?8:st.pad);
+  }
+  const p=place(hole,card);
+  setHole(hole);
+  R.cur.hole=hole;
+ }
+
+ async function go(i,dir){
+  if(!R||R.busy)return;
+  R.busy=true;
+  try{
+   const prevPart=R.flat[R.i]?R.flat[R.i].part:null;
+   if(R.hintMode){R.busy=false;await close(false);return}
+   dir=dir||1;
+   let n=0;
+   while(i>=0&&i<R.flat.length&&n++<300){
+    if(await show(i))break;
+    i+=dir;
+   }
+   if(i<0){i=0;while(i<R.flat.length&&!(await show(i)))i++}
+   if(i>=R.flat.length){markPart(prevPart);R.busy=false;await close(false);return}
+   if(dir>0&&prevPart&&R.flat[i].part!==prevPart)markPart(prevPart);
+  }finally{if(R)R.busy=false}
+ }
+ function markPart(p){
+  if(!p||!p.id)return;
+  const s=state();if(!s.done)s.done=[];
+  if(!s.done.includes(p.id)){s.done.push(p.id);saveState(s)}
+ }
+
+ async function close(skipped){
+  if(!R)return;
+  const r=R;R=null;
+  document.removeEventListener("keydown",r.key,true);
+  window.removeEventListener("resize",r.rs);window.removeEventListener("orientationchange",r.rs);window.removeEventListener("scroll",r.rs,true);
+  clearInterval(r.iv);
+  const card=q("#tuCard");if(card)card.classList.remove("on");
+  setHole(null);
+  (r.opened||[]).forEach(o=>{if(o.el.isConnected)o.el.open=o.was});
+  R={busy:true,flat:[],i:0};   /* verrou pendant la remise en état */
+  try{
+   await setCtx({});
+   await goMat(r.init.mat);await goView(r.init.view);
+   window.scrollTo(0,0);
+   await sleep(120);
+  }catch(e){}
+  R=null;
+  const root=q("#tuRoot");if(root)root.remove();
+  try{window.dispatchEvent(new Event("ma-tuto-end"))}catch(e){}
+  if(r.back&&!skipped)openMenu();
+ }
+
+ async function skip(){
+  if(!R)return;
+  const s=state();s.skipped=1;
+  const needHint=!s.hint&&R.auto&&!R.hintMode&&!!q("#helpbtn");
+  if(!needHint){saveState(s);await close(true);return}
+  s.hint=1;saveState(s);
+  /* dernière carte : dire où retrouver le tutoriel */
+  R.hintMode=true;
+  const hs={hint:true,t:"Tu peux y revenir à tout moment",x:"Le bouton <b>« ? »</b>, en haut à droite, rouvre le tutoriel. Tu peux refaire une partie précise ou la visite complète.",tg:"#helpbtn",ctx:L};
+  R.flat=[{part:{i:0,n:"Tutoriel",steps:[hs]},step:hs,k:0}];
+  R.busy=false;
+  R.i=0;
+  const ok=await show(0);
+  if(!ok)await close(true);
+ }
+
+ function run(ids,opt){
+  if(R)return;
+  opt=opt||{};
+  const flat=flatten(ids);if(!flat.length)return;
+  const s=state();s.seen=1;saveState(s);
+  const hb=q("#helpbtn");if(hb)hb.classList.remove("tuNew");
+  const root=build();
+  R={flat,i:0,busy:false,auto:!!opt.auto,back:!!opt.back,init:{mat:matNow(),view:viewNow()},opened:[],cur:null};
+  R.rs=()=>{if(R&&!R.busy)layout()};
+  window.addEventListener("resize",R.rs);window.addEventListener("orientationchange",R.rs);window.addEventListener("scroll",R.rs,true);
+  R.iv=setInterval(()=>{if(R&&!R.busy)layout()},350);
+  R.key=e=>{
+   if(!R)return;
+   const k=e.key;
+   if(k==="Escape"){e.preventDefault();e.stopPropagation();skip();return}
+   if(k==="ArrowRight"||k==="ArrowDown"||k==="PageDown"){e.preventDefault();e.stopPropagation();if(R.hintMode)return;go(R.i+1,1);return}
+   if(k==="ArrowLeft"||k==="ArrowUp"||k==="PageUp"){e.preventDefault();e.stopPropagation();if(R.hintMode)return;if(R.i>0)go(R.i-1,-1);return}
+   if(k===" "||k==="Home"||k==="End"){if(!(e.target&&e.target.closest&&e.target.closest("#tuCard"))){e.preventDefault();e.stopPropagation()}return}
+   if(k==="Tab"){
+    const card=q("#tuCard");if(!card)return;
+    const b=qa("button:not([disabled])",card);if(!b.length)return;
+    const first=b[0],last=b[b.length-1];
+    if(!card.contains(document.activeElement)){e.preventDefault();first.focus();return}
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+   }
+  };
+  document.addEventListener("keydown",R.key,true);
+  go(0,1);
+ }
+
+ /* ====================================================================
+    Sommaire des parties
+    ==================================================================== */
+ function closeMenu(){const m=q("#tuMenu");if(m)m.remove();document.removeEventListener("keydown",menuKey,true)}
+ function menuKey(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeMenu()}}
+ function openMenu(){
+  if(R)return;
+  css();closeMenu();
+  const s=state(),done=s.done||[];
+  const m=document.createElement("div");m.id="tuMenu";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","Tutoriel");
+  const total=PARTS.reduce((a,p)=>a+p.steps.length,0);
+  m.innerHTML=`<div class="tuMbox"><div class="tuMtop"><h2>Tutoriel</h2><button type="button" class="btn ghost" id="tuMx">Fermer</button></div>
+<p class="mute" style="margin:0 0 4px">Toutes les fonctions de l’application, expliquées sur l’écran même : la zone concernée s’éclaire. La visite <b>ne modifie jamais tes données</b>.</p>
+<button type="button" class="btn tuGo" id="tuAll">${done.length?"Refaire la visite complète":"Lancer la visite complète"}</button>
+<div>${PARTS.map(p=>`<button type="button" class="tuItem${done.includes(p.id)?" ok":""}" data-tp="${p.id}"><span class="tuNum">${p.i+1}</span><span class="tuTx"><b>${esc(p.n)}</b><span>${esc(p.d)}</span></span>${done.includes(p.id)?'<span class="tuTick">✓ Vue</span>':""}</button>`).join("")}</div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener("click",e=>{if(e.target===m)closeMenu()});
+  q("#tuMx",m).onclick=closeMenu;
+  q("#tuAll",m).onclick=()=>{closeMenu();run(PARTS.map(p=>p.id),{})};
+  qa("[data-tp]",m).forEach(b=>b.onclick=()=>{closeMenu();run([b.dataset.tp],{back:true})});
+  document.addEventListener("keydown",menuKey,true);
+  try{q("#tuAll",m).focus({preventScroll:true})}catch(e){}
+ }
+
+ /* ====================================================================
+    Bouton « ? » dans l’en-tête
+    ==================================================================== */
+ function placeHelp(){
+  const h=q("header");if(!h)return;
+  css();
+  let c=q("#hbtns",h);
+  const th=q("#theme",h);
+  if(!c){
+   c=document.createElement("div");c.id="hbtns";c.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:nowrap";
+   h.appendChild(c);if(th)c.appendChild(th);
+  }
+  let b=q("#helpbtn",h);
+  if(!b){
+   b=document.createElement("button");b.id="helpbtn";b.type="button";b.className="btn ghost";b.textContent="?";
+   b.title="Tutoriel : découvrir toutes les fonctions";b.setAttribute("aria-label","Ouvrir le tutoriel");
+   b.onclick=()=>{if(R)return;openMenu()};
+  }
+  const t2=q("#theme",c);
+  if(b.parentElement!==c||(t2&&b.nextElementSibling!==t2))c.insertBefore(b,t2||null);
+  b.classList.toggle("tuNew",!J(LSK));
+ }
+
+ /* ====================================================================
+    Premier lancement
+    ==================================================================== */
+ function autoWatch(){
+  let n=0;
+  const iv=setInterval(()=>{
+   if(++n>1800){clearInterval(iv);return}
+   if(lsg(PEND)!=="1")return;
+   if(J(LSK)){lsd(PEND);clearInterval(iv);return}
+   if(R||q("#tuMenu"))return;
+   if(q('[role="dialog"][id^="ma"]')||q("#maprof")||q("#maban"))return;
+   if(!q("#list")||!q("#nav"))return;
+   lsd(PEND);clearInterval(iv);
+   setTimeout(()=>{if(!R&&!J(LSK))run(PARTS.map(p=>p.id),{auto:true})},500);
+  },400);
+ }
+
+ /* ====================================================================
+    Correctif : « Réviser mes points faibles » coche bien le filtre du quiz
+    ==================================================================== */
+ document.addEventListener("click",e=>{
+  const b=e.target&&e.target.closest&&e.target.closest("#pw");
+  if(!b)return;
+  setTimeout(()=>{const w=q("#qwk");if(w&&!w.checked){w.checked=true;w.dispatchEvent(new Event("change",{bubbles:true}))}},120);
+ },true);
+
+ /* ====================================================================
+    Correctif : « Cailloux c. CONSUEL » (arrêt de Droit administratif) était recopié dans la liste
+    de Droit des contrats à chaque passage dans cette matière, puis réapparaissait en double ensuite
+    ==================================================================== */
+ const STRAY="cailloux1982consuel";
+ function strayFix(){
+  try{
+   if(typeof MAT==="undefined"||MAT==="adm")return;
+   const n=A.length;
+   A=A.filter(x=>!(x&&x.id===STRAY&&!x.kind));
+   if(A.length!==n)save();
+  }catch(e){}
+ }
+ function healDup(){
+  try{
+   const all=A.concat(C),seen=new Set(),dup=new Set();
+   all.forEach(x=>{if(!x)return;if(seen.has(x.id))dup.add(x.id);else seen.add(x.id)});
+   if(!dup.size)return false;
+   const score=x=>[x.u||0,(x.ok||0)+(x.ko||0),x.lv||0];
+   const better=(x,b)=>{const a=score(x),c=score(b);for(let i=0;i<3;i++){if(a[i]!==c[i])return a[i]>c[i]}return false};
+   const keep=new Map();
+   all.forEach(x=>{if(!x||!dup.has(x.id))return;const b=keep.get(x.id);if(!b||better(x,b))keep.set(x.id,x)});
+   const f=x=>!x||!dup.has(x.id)||keep.get(x.id)===x;
+   A=A.filter(f);C=C.filter(f);
+   save();
+   return true;
+  }catch(e){return false}
+ }
+ try{
+  if(typeof render==="function"){const _r=render;render=function(){const r=_r.apply(this,arguments);strayFix();return r}}
+  if(healDup()){try{render()}catch(e){}}
+ }catch(e){}
+
+ /* ====================================================================
+    Démarrage
+    ==================================================================== */
+ function init(){
+  placeHelp();
+  autoWatch();
+  const h=q("header");
+  if(h){try{new MutationObserver(()=>{if(!q("#helpbtn")||q("#helpbtn").parentElement.id!=="hbtns")placeHelp()}).observe(h,{childList:true,subtree:true})}catch(e){}}
+ }
+ window.__maTuto={_dbg:()=>R&&R.cur?{title:R.flat[R.i].step.t,part:R.flat[R.i].part.id,n:R.i,total:R.flat.length,tg:(()=>{const e=R.cur.st.tg?resolve(R.cur.st.tg):null;return e?unionRect(e):null})(),hole:R.cur.hole||null,hint:!!R.hintMode}:null,open:openMenu,start:(ids,o)=>run(ids&&ids.length?ids:PARTS.map(p=>p.id),o||{}),active:()=>!!R,parts:PARTS.map(p=>({id:p.id,n:p.n,steps:p.steps.length})),state};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 
 </script>
