@@ -2253,7 +2253,7 @@ render();
     if(!a)return;
     const row=document.createElement("div");row.className="lvrow";row.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px";
     const paint=()=>{n.className=n.className.replace(/\bl[0-3]\b/,"l"+a.lv);row.querySelectorAll("button").forEach(x=>{const on=+x.dataset.l===a.lv;x.setAttribute("aria-pressed",on);x.style.fontWeight=on?"800":"500";x.style.outline=on?"2px solid currentColor":"none"})};
-    [0,1,2,3].forEach(i=>{const x=document.createElement("button");x.type="button";x.className="btn ghost";x.dataset.l=i;x.textContent=LV[i];x.style.cssText="padding:4px 12px;font-size:.85rem";x.onclick=e=>{e.stopPropagation();a.lv=i;try{save()}catch(_){}paint()};row.appendChild(x)});
+    [0,1,2,3].forEach(i=>{const x=document.createElement("button");x.type="button";x.className="btn ghost";x.dataset.l=i;x.textContent=LV[i];x.style.cssText="padding:4px 12px;font-size:.85rem";x.onclick=e=>{e.stopPropagation();a.lv=i;try{put(a)}catch(_){try{save()}catch(_){}}paint()};row.appendChild(x)});
     n.appendChild(row);paint();
    });
   }catch(e){}
@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="6307788422";
+ const BUILD="18f545af04";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
