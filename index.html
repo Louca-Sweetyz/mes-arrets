@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="18f545af04";
+ const BUILD="92fecec488";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -5551,6 +5551,55 @@ let hooked=false;
  }
  window.__maTuto={_dbg:()=>R&&R.cur?{title:R.flat[R.i].step.t,part:R.flat[R.i].part.id,n:R.i,total:R.flat.length,tg:(()=>{const e=R.cur.st.tg?resolve(R.cur.st.tg):null;return e?unionRect(e):null})(),hole:R.cur.hole||null,hint:!!R.hintMode}:null,open:openMenu,start:(ids,o)=>run(ids&&ids.length?ids:PARTS.map(p=>p.id),o||{}),active:()=>!!R,parts:PARTS.map(p=>({id:p.id,n:p.n,steps:p.steps.length})),state};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+/* v8 : sauvegarde automatique renforcée, sur toutes les plateformes */
+(function(){
+ if(window.__tail28)return;window.__tail28=1;
+ const H={};   /* id -> {h: contenu sans date, u: date de modification connue} */
+ const canon=v=>{
+  if(v===null||typeof v!=="object")return JSON.stringify(v===undefined?null:v);
+  if(Array.isArray(v))return"["+v.map(canon).join(",")+"]";
+  return"{"+Object.keys(v).filter(k=>k!=="u"&&k!=="tags"&&k!=="sc"&&k!=="tv"&&v[k]!==undefined&&v[k]!==null&&v[k]!==0&&v[k]!==""&&v[k]!==false&&!(Array.isArray(v[k])&&!v[k].length)).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}";
+ };
+ const rec=list=>{(list||[]).forEach(x=>{if(x&&x.id)H[x.id]={h:canon(x),u:+x.u||0}})};
+ try{rec(JSON.parse(localStorage.getItem("arrets")||"[]"))}catch(e){}
+ let busy=false;const T0=Date.now();
+ /* Toute écriture de la liste date elle-même les fiches modifiées : sans date, une modification
+    perd face à une autre copie lors de la synchronisation entre appareils. */
+ try{
+  const _s=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){
+   const r=_s.apply(this,arguments);
+   try{
+    if(this===window.localStorage&&k==="arrets"&&!busy){
+     busy=true;
+     try{
+      let arr=null;try{arr=JSON.parse(v)}catch(e){}
+      if(Array.isArray(arr)){
+       const inMem=(typeof A!=="undefined"&&typeof C!=="undefined")?new Map(A.concat(C).map(x=>[x&&x.id,x])):null;
+       let n=0;const now=Date.now();
+       arr.forEach(x=>{
+        if(!x||!x.id)return;
+        const o=H[x.id],h=canon(x);
+        if(o&&o.h===h){o.u=+x.u||o.u;return}
+        if(o&&(+x.u||0)>o.u){H[x.id]={h,u:+x.u||0};return}   /* déjà datée par l'application */
+        if(!o){H[x.id]={h,u:+x.u||0};return}   /* fiche inconnue (nouvelle ou déplacée) : rien à comparer */
+        if(now-T0<4000){H[x.id]={h,u:+x.u||0};return}   /* écritures de démarrage (mises à niveau) : pas de date */
+        x.u=now;n++;const m=inMem&&inMem.get(x.id);if(m)m.u=now;
+        H[x.id]={h,u:now};
+       });
+       if(n)_s.call(this,"arrets",JSON.stringify(arr));
+      }
+     }finally{busy=false}
+    }
+   }catch(e){busy=false}
+   return r;
+  };
+ }catch(e){}
+ /* Demande au navigateur de ne pas effacer les données du site (Safari et Chrome peuvent les purger s'il est peu utilisé). */
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+ /* Dernière poussée vers le compte quand la page se ferme ou passe en arrière-plan : gérée par la synchronisation (tail26). */
+ window.__maSave={rec:()=>Object.keys(H).length};
 })();
 
 </script>
