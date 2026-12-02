@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="f2c0e8de28";
+ const BUILD="e228d2473c";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -5065,56 +5065,119 @@ let hooked=false;
 
  const PARTS=[
  {id:"accueil",n:"Bienvenue",d:"Les matières, les onglets et les boutons du haut.",steps:[
-  {kind:"welcome",t:"Bienvenue dans Mes arrêts",x:"Cette application t’aide à <b>apprendre tes arrêts et ton cours</b> : tu les ajoutes, tu les révises, tu t’entraînes avec des quiz et tu suis ta progression.<br><br>La visite fait le tour de l’essentiel, en quelques écrans. <b>Elle ne modifie jamais tes données</b> et tu peux la quitter quand tu veux : elle se rouvre avec le bouton « ? » en haut à droite.",ctx:L},
+  {kind:"welcome",t:"Bienvenue dans Mes arrêts",x:"Cette application t’aide à <b>apprendre tes arrêts et ton cours</b> : tu les ajoutes, tu les révises, tu t’entraînes avec des quiz et tu suis ta progression.<br><br>La visite montre chaque fonction, partie par partie. <b>Elle ne modifie jamais tes données</b> et tu peux la quitter quand tu veux : elle se rouvre avec le bouton « ? » en haut à droite.",ctx:L},
   {t:"Deux matières",x:"Choisis ici la matière : <b>Droit administratif</b> ou <b>Droit des contrats</b>. Chacune a sa propre liste, ses quiz et sa progression.",tg:"#mat",ctx:L},
-  {t:"Les onglets",x:"<b>Mes arrêts</b> : ta liste. <b>Quiz</b> : t’entraîner. <b>Progression</b> : suivre tes résultats. <b>Frise</b> : les arrêts par notion. <b>Séances</b> : tes arrêts selon les séances de TD. Le bouton <b>?</b> en haut rouvre ce tutoriel ; tes changements s’enregistrent tout seuls.",tg:"#nav",ctx:L},
+  {t:"Enregistrer et synchroniser",x:"Tes changements sont enregistrés au fur et à mesure. <b>Enregistrer maintenant</b> réenregistre tout tout de suite (dans le fichier de l’application, ton fichier lié ou le navigateur ; sans fichier lié, une copie est aussi téléchargée). <b>Synchroniser</b> relit ton fichier lié pour récupérer les changements faits ailleurs.",tg:par("#forcesave"),ctx:L},
+  {t:"Les onglets",x:"<b>Mes arrêts</b> (« Cours » en contrats) : ta liste. <b>Quiz</b> : t’entraîner. <b>Progression</b> : suivre tes résultats. <b>Frise</b> : les arrêts rangés par notion. <b>Séances</b> : tes arrêts selon les séances de TD (Droit administratif).",tg:"#nav",ctx:L},
+  {t:"Les boutons du haut",x:"<b>?</b> rouvre ce tutoriel quand tu veux. <b>◐</b> change le thème de l’application (clair ou sombre).",tg:dts("#helpbtn","#theme"),ctx:L},
+  {t:"Où sont tes données",x:"Cette ligne, en bas de page, indique la version de l’application, <b>où sont enregistrées tes données</b> et l’heure du dernier enregistrement.",tg:"#savestat",ctx:L}
  ]},
  {id:"ajout",n:"Ajouter des arrêts",d:"Écrire ou coller des arrêts dans ta liste.",steps:[
-  {t:"Ajouter des arrêts",x:"Écris <b>un arrêt par ligne</b> : la juridiction, l’année, le nom, puis « : » et la portée. Ex. : « Tribunal des conflits, 1873, Blanco : le juge administratif est compétent pour le service public ». Tu peux coller plusieurs lignes ; les arrêts ajoutés arrivent en <b>Pas appris</b>.",tg:"#quick",ctx:L},
+  {t:"Ajouter des arrêts",x:"Tout commence ici. Écris <b>un arrêt par ligne</b> : la juridiction, l’année, le nom, puis « : » et la portée (ce que décide l’arrêt).",tg:"#quick",ctx:L},
+  {t:"Un arrêt par ligne",x:"Par exemple : « Tribunal des conflits, 1873, Blanco : le juge administratif est compétent pour le service public ». Tu peux <b>coller plusieurs lignes d’un coup</b> ; la liste est classée par année.",tg:"#raw",ctx:L},
+  {t:"Ajouter à ma liste",x:"Les arrêts ajoutés arrivent au niveau <b>Pas appris</b>. Un arrêt déjà présent est ignoré : le message sous le bouton indique combien d’arrêts ont été ajoutés et combien de doublons ont été ignorés.",tg:"#ai",ctx:L}
  ]},
  {id:"liste",n:"Ta liste",d:"Chercher, filtrer, changer les niveaux, réviser.",steps:[
   {t:"À apprendre aujourd’hui",x:"Indique <b>combien d’arrêts</b> tu veux et <b>dans quelle catégorie</b> piocher, puis « Tirer au hasard » : l’application choisit pour toi les arrêts à travailler aujourd’hui. Les arrêts appris qui reviennent à réviser passent en premier.",tg:"#today",ctx:L},
-  {t:"Chercher",x:"Tape un nom, une année ou un mot de la portée pour <b>filtrer la liste</b>. Le menu dessous limite à une notion ; les boutons de niveau (Pas appris, Moyennement, Appris, À préciser) filtrent par niveau.",tg:dts("#sq","#stag"),ctx:L},
-  {t:"Une carte par arrêt",x:"Chaque arrêt a sa carte : nom, juridiction, année, puis la <b>portée</b> (la règle posée). Le badge indique ton <b>niveau</b> ; « Fiche complète » déplie les faits, le problème de droit et la solution.",tg:()=>CARD(),ctx:L},
+  {t:"Choisir par leur nom",x:"Tape un nom ou une année (Blanco, Benjamin, 1933), coche les arrêts voulus : « Réviser la sélection » les affiche dans ta liste, « Quiz sur la sélection » t’interroge dessus et « Tout vider » efface la sélection.",tg:dts("#nmbox summary","#nmq"),ctx:L,op:()=>[q("#nmbox")]},
+  {t:"Chercher",x:"Tape un nom, une année ou un mot de la portée pour <b>filtrer la liste</b>. Le menu juste dessous limite l’affichage à une notion du cours.",tg:dts("#sq","#stag"),ctx:L},
+  {t:"Filtrer par niveau",x:"Touche un niveau pour n’afficher que les arrêts <b>Pas appris</b>, <b>Moyennement</b>, <b>Appris</b> ou <b>À préciser</b>. Le nombre entre parenthèses indique combien il y en a.",tg:"#filters",ctx:L},
+  {t:"Nombre et ordre",x:"Le compteur indique combien d’arrêts s’affichent. Le bouton de droite <b>inverse l’ordre</b> : du plus ancien au plus récent, ou l’inverse.",tg:dts("#count","#order"),ctx:L},
+  {t:"Une carte par arrêt",x:"Chaque arrêt a sa carte : le nom, la juridiction, l’année, puis la <b>portée</b>, c’est-à-dire la règle posée par la décision. Si l’arrêt est classé dans la frise, sa notion apparaît sous le titre.",tg:()=>CARD(),ctx:L},
+  {t:"Les pastilles",x:"Le badge indique ton <b>niveau</b> : Pas appris, Moyennement, Appris ou À préciser. « À revoir » apparaît quand un arrêt appris revient au programme ; « Point faible » quand tu le rates souvent.",tg:inCard(".badge"),ctx:L},
+  {t:"Fiche complète",x:"Touche « Fiche complète » pour déplier les <b>faits</b>, le <b>problème de droit</b>, la <b>solution</b>, les <b>liens</b> et les <b>mots-clés</b> qui ont été renseignés.",tg:()=>{const c=CARD();return c?qa("details",c).filter(vis).slice(0,1):null},ctx:L,op:()=>{const c=CARD();return c?qa("details",c).slice(0,1):[]}},
   {t:"Les boutons de la carte",x:"<b>Je m’en souviens</b> passe l’arrêt en « Appris » et programme sa prochaine révision ; <b>Oublié</b> le met en « Moyennement ». Les boutons « Passer en… » choisissent un niveau directement. « Supprimer » demande une seconde touche pour confirmer.",tg:inCard(".acts"),ctx:L}
  ]},
  {id:"modif",n:"Modifier une fiche",d:"Compléter ou corriger les informations d’un arrêt.",steps:[
-  {t:"Modifier la fiche",x:"Ce bouton ouvre l’<b>édition de l’arrêt</b> : nom, juridiction, année, portée, faits, problème de droit, solution, liens, mots-clés, séance de TD. « Enregistrer » garde les changements, « Annuler » referme. (Dans cette visite, rien n’est enregistré.)",tg:inCard("[data-pe]"),ctx:L},
+  {t:"Modifier la fiche",x:"Ce bouton ouvre l’<b>édition de l’arrêt</b> : tu peux corriger ou compléter chaque information. (Dans cette visite, rien n’est enregistré.)",tg:inCard("[data-pe]"),ctx:L},
+  {t:"Nom, juridiction, année",x:"Le nom, la juridiction (CE, TC, Cass.…) et l’année servent à <b>classer l’arrêt</b> dans ta liste et dans les chronologies.",tg:flds("f_nom","f_jur","f_date"),ctx:LE},
   {t:"La portée",x:"C’est la règle posée par l’arrêt, en une ou deux phrases. <b>C’est elle que les quiz utilisent</b> pour t’interroger.",tg:fld("f_portee"),ctx:LE},
+  {t:"Faits, problème de droit, solution",x:"Les trois temps d’une fiche d’arrêt. Ils s’affichent ensuite dans « Fiche complète » sur la carte.",tg:flds("f_faits","f_probleme","f_solution"),ctx:LE},
+  {t:"Liens et mots-clés",x:"« Liens » : les articles ou arrêts liés. « Mots-clés » : sépare-les par des virgules ; ils servent à <b>ranger automatiquement</b> l’arrêt dans la frise.",tg:flds("f_liens","f_tags"),ctx:LE},
+  {t:"Les filiations",x:"Une par ligne, sous la forme « relation : arrêt », par exemple « précise : Labonne ». Elles <b>relient cet arrêt aux autres</b> et alimentent sa chronologie.",tg:fld("f_fil"),ctx:LE},
+  {t:"Classement dans la frise",x:"Par défaut, « Automatique (d’après les mots clés) ». Tu peux aussi choisir toi-même la notion, et la sous-notion, où l’arrêt est rangé dans la frise.",tg:fld("f_sc"),ctx:LE},
+  {t:"Séance de TD",x:"« Selon la plaquette » garde le classement de la plaquette de TD. Tu peux aussi imposer <b>une séance précise</b>, ou choisir « Aucune séance (hors plaquette) ».",tg:fld("f_sd"),ctx:LE},
+  {t:"Enregistrer ou annuler",x:"<b>Enregistrer</b> garde tes changements ; <b>Annuler</b> referme la fiche sans rien modifier.",tg:dts("#list [data-ps]","#list [data-pc]"),ctx:LE}
  ]},
  {id:"chrono",n:"Chronologies",d:"Les filiations entre arrêts, du plus ancien au plus récent.",steps:[
   {t:"Voir la chronologie",x:"Ce bouton ouvre la <b>chronologie de l’arrêt</b> : tous les arrêts qui lui sont liés par des filiations, du plus ancien au plus récent.",tg:inCard("[data-fo]"),ctx:L},
+  {t:"L’en-tête de la chronologie",x:"En haut : l’arrêt de départ, le nombre d’arrêts liés et la période couverte. « ← Retour » te ramène à ta liste.",tg:()=>{const o=q("#filov");return o?o.firstElementChild:null},ctx:LC},
+  {t:"Une ligne par arrêt",x:"La pastille est <b>colorée selon ton niveau</b>. Les notions du cours qui se rattachent à l’arrêt sont indiquées avec lui. Touche un nom pour <b>passer à la chronologie de cet arrêt</b>.",tg:()=>{const o=q("#filov");const c=o&&qa(".filcard",o).filter(vis);return c&&c.length?c.slice(0,2):null},ctx:LC},
   {t:"La frise par notion",x:"L’onglet « Frise » range <b>tous les arrêts par notion</b>, puis par sous-notion, du plus ancien au plus récent. Touche un arrêt pour voir sa chronologie détaillée.",tg:h2box("viewFr","Frise des arrêts"),ctx:F},
+  {t:"Choisir une notion",x:"Le menu « Notion » permet de ne voir qu’une seule notion, ou « Toutes les notions ».",tg:lab("frn"),ctx:F},
+  {t:"Lire une entrée",x:"Chaque entrée donne l’année, le nom et les mots-clés. <b>↲</b> signale un arrêt plus récent lié à celui-ci (« Cadot (1889) complète cet arrêt ») ; <b>↳</b> un arrêt plus ancien auquel celui-ci se rattache (« complète Blanco »).",tg:()=>{const a=qa("#viewFr .arret").filter(vis);return a.find(x=>/Blanco/.test(x.textContent))||a[0]||null},ctx:F}
  ]},
  {id:"intro",n:"Intro & cas pratique",d:"Introduction de commentaire, fiche et méthode du cas pratique.",steps:[
   {t:"Intro & cas pratique",x:"Ce bouton, présent sur chaque arrêt, ouvre un <b>module de méthode</b> : une introduction de commentaire d’arrêt, la fiche avec ses sources et des repères pour le cas pratique.",tg:inCard(".introbtn"),ctx:L},
   {t:"Trois onglets",x:"<b>Intro de commentaire</b> : une introduction rédigée et une annonce de plan. <b>Fiche &amp; sources</b> : faits, procédure, problème de droit, solution, portée et sources vérifiées. <b>Cas pratique</b> : quand mobiliser l’arrêt, règle, conditions, limites et modèle de syllogisme.",tg:()=>{const o=q("#introOv");return o?q(".itabs",o):null},ctx:{mat:"adm",view:"list",ov:"intro",itab:0}},
+  {t:"L’introduction rédigée",x:"Elle va de l’accroche à l’annonce de plan. Quand elle est disponible, le bouton « Copier l’introduction » la copie pour que tu la colles où tu veux. Si l’introduction d’un arrêt n’est pas encore rédigée, un message te l’indique.",tg:()=>{const o=q("#introOv");if(!o)return null;const t=q("#introTxt",o)||q("#introBody",o);return[t,q("#introCopy",o)].filter(Boolean)},ctx:{mat:"adm",view:"list",ov:"intro",itab:0}},
+  {t:"Fiche et cas pratique",x:"Les deux autres onglets servent de <b>fiche de révision</b> et de <b>méthode</b> : ils rappellent comment raisonner et à quelles conditions l’arrêt s’applique. Le bouton « ✕ Fermer » referme le module.",tg:()=>{const o=q("#introOv");return o?q(".itabs",o):null},ctx:{mat:"adm",view:"list",ov:"intro",itab:2}}
  ]},
  {id:"quiz",n:"Quiz",d:"Sept types de quiz et leurs réglages.",steps:[
-  {t:"Préparer un quiz",x:"Choisis <b>les séances</b> (aucune cochée = toutes), <b>les couleurs</b> (niveaux à tester), puis le type et le nombre de questions. La ligne de récapitulatif annonce combien d’arrêts seront testés. « Seulement mes points faibles » ne garde que les arrêts ratés plusieurs fois.",tg:()=>{const c=q("#qsc");return c?[c.children[0],c.children[1]].filter(Boolean):null},ctx:Q},
-  {t:"③ Le type de quiz",x:"<b>QCM</b>, <b>Vrai ou faux</b>, <b>ordre chronologique</b>, <b>retrouver l’arrêt et l’année</b>, <b>rappel libre</b> (tu retrouves la portée de mémoire, puis tu te notes), <b>cas pratique guidé</b> et <b>cartes à retourner</b>. Quand tu te notes bien en rappel libre, l’arrêt monte de niveau.",tg:lab("qmode"),ctx:Q},
+  {t:"Préparer un quiz",x:"Un quiz se prépare en quatre temps : <b>① les séances</b>, <b>② les couleurs</b>, <b>③ le type et le nombre de questions</b>, <b>④ « Commencer »</b>.",tg:()=>{const c=q("#qsc");return c?[c.children[0],c.children[1]].filter(Boolean):null},ctx:Q},
+  {t:"① Les séances",x:"Coche les séances à tester ; le nombre d’arrêts est indiqué à côté de chacune. <b>Aucune séance cochée = toutes les séances.</b>",tg:()=>{const c=q("#qsc");const l=c?qa(":scope > label",c).filter(vis):[];return l.length?l:null},ctx:Q},
+  {t:"② Les couleurs",x:"Coche les niveaux à tester : <b>rouge</b> (Pas appris), <b>orange</b> (Moyennement), <b>vert</b> (Appris). Aucune couleur cochée = toutes. « Seulement mes points faibles » ne garde que les arrêts <b>ratés plusieurs fois</b>.",tg:"#qcol",ctx:Q},
+  {t:"Le récapitulatif",x:"Cette ligne se met à jour à chaque choix : elle annonce <b>combien d’arrêts seront testés</b> avec tes réglages.",tg:"#qsn",ctx:Q},
+  {t:"③ Le type de quiz",x:"<b>QCM</b> : choisir la bonne réponse. <b>Vrai ou faux</b> sur la portée. <b>Remettre des arrêts dans l’ordre chronologique</b>. <b>Retrouver l’arrêt et l’année</b> à partir de sa portée.",tg:lab("qmode"),ctx:Q},
+  {t:"Les types à rédiger",x:"<b>Rappel libre</b> : tu retrouves la portée de mémoire (tu peux l’écrire), tu touches « Voir la réponse », puis tu te notes. <b>Cas pratique guidé</b> : tu cites plusieurs arrêts. <b>Cartes à retourner</b> : touche la carte pour la retourner.",tg:lab("qmode"),ctx:Q},
+  {t:"Nombre de questions",x:"Indique le nombre de questions, ou touche <b>« Tout faire »</b> pour tester tous les arrêts retenus.",tg:()=>{const n=q("#qn");if(!vis(n))return null;const r=n.closest(".row")||n.parentElement;return[r.previousElementSibling&&r.previousElementSibling.tagName==="LABEL"?r.previousElementSibling:null,r].filter(Boolean)},ctx:Q},
+  {t:"Faire monter mes niveaux",x:"Si cette case est cochée, quand tu te notes bien en <b>rappel libre</b>, l’arrêt <b>monte de niveau</b>. Un quiz ne fait jamais redescendre un niveau et laisse « À préciser » tel quel.",tg:par("#qup"),ctx:Q},
   {t:"④ Commencer",x:"« Commencer » lance le quiz : tu vois « Question X sur N » et ton score. À la fin, tu peux <b>refaire les ratés</b>. Chaque réponse compte : les arrêts ratés plusieurs fois deviennent des <b>points faibles</b>.<br>Cette visite ne lance aucun quiz.",tg:par("#qgo"),ctx:Q}
  ]},
  {id:"prog",n:"Progression et examen",d:"Niveaux, régularité, points faibles, révisions, examen.",steps:[
   {t:"Ta progression",x:"Le nombre d’arrêts appris sur le total, puis la répartition entre <b>Pas appris</b>, <b>Moyennement</b>, <b>Appris</b> et <b>À préciser</b>, avec des barres.",tg:h2box("viewProg","Progression",true),ctx:P},
-  {t:"Points faibles",x:"Les arrêts que tu <b>rates plusieurs fois</b>, avec « Réviser mes points faibles ». Un arrêt « Appris » <b>revient à réviser après 3, 7, 21 puis 60 jours</b> : la zone « À revoir » compte ceux du jour.",tg:h2box("viewProg","Points faibles"),ctx:P},
+  {t:"Une roue par séance",x:"Une roue par séance de la plaquette de TD montre <b>la part des arrêts de la séance selon leur niveau</b>. Touche une roue pour ouvrir la séance. Le bouton du bas affiche ou masque les roues.",tg:h2box("viewProg","Progression par séance"),ctx:P},
+  {t:"Régularité",x:"Le nombre de <b>jours de suite</b> où tu as travaillé et tes actions du jour, avec un graphique des 14 derniers jours : quiz, niveaux changés et révisions.",tg:h2box("viewProg","Régularité"),ctx:P},
+  {t:"Points faibles",x:"Les arrêts que tu <b>rates plusieurs fois</b>, avec le nombre d’échecs. « Réviser mes points faibles » t’emmène dans le Quiz, réglé sur eux.",tg:h2box("viewProg","Points faibles"),ctx:P},
+  {t:"À revoir",x:"Un arrêt « Appris » <b>revient à réviser après 3, 7, 21 puis 60 jours</b>. Cette zone compte ceux qui sont à revoir aujourd’hui.",tg:h2box("viewProg","À revoir"),ctx:P},
   {t:"La date de l’examen",x:"Choisis la <b>date de ton examen</b> pour voir un compte à rebours.",tg:lab("exd"),ctx:P},
+  {t:"Séances prises en compte",x:"Coche les séances au programme : pour chacune, l’application indique <b>combien d’arrêts il te reste à apprendre</b> sur le total. « Tout cocher » et « Tout décocher » vont plus vite. Une fois la date choisie, tu lis « Il te reste X arrêts à apprendre, soit environ Y par jour ».",tg:"#exsc",ctx:P}
  ]},
  {id:"td",n:"Séances de TD",d:"Tes arrêts rangés selon la plaquette de TD.",steps:[
   {t:"L’onglet « Séances »",x:"Tes arrêts sont rangés <b>séance par séance</b>, comme dans la plaquette de TD. Coche les séances que tu veux réviser.",tg:h2box("viewTd","Mes arrêts par séance de TD"),ctx:T},
-  {t:"Une séance",x:"Le titre de la séance, la case <b>« Réviser la séance N »</b> et, sous « Grands arrêts », une case <b>« Réviser cet arrêt »</b> par arrêt. Tu peux aussi changer le niveau, déplacer un arrêt vers une autre séance, ou ouvrir un quiz sur la séance.",tg:inS(2,b=>[q("h2",b),q("p.mute",b)].filter(Boolean)),ctx:T},
+  {t:"La barre du haut",x:"Elle <b>reste en haut quand tu défiles</b>. Elle indique le nombre d’arrêts concernés, permet de chercher un arrêt, de filtrer par niveau (« Afficher ») et d’<b>ignorer les arrêts déjà appris</b>.",tg:"#tdbar",ctx:T},
+  {t:"Une séance",x:"Le titre de la séance, la case <b>« Réviser la séance N »</b>, le nombre d’arrêts que tu as (et combien sont appris), puis l’exercice prévu à la plaquette.",tg:inS(2,b=>[q("h2",b),q("p.mute",b)].filter(Boolean)),ctx:T},
+  {t:"Les grands arrêts",x:"Sous « Grands arrêts de la séance », chaque arrêt a sa case <b>« Réviser cet arrêt »</b> : tu peux donc choisir arrêt par arrêt.",tg:inS(2,b=>{const a=q(".arret",b);return[q("h3",b),a&&q("input[data-ar]",a),a&&a.children[1]].filter(Boolean)}),ctx:T},
   {t:"Changer le niveau",x:"Pas appris, Moyennement, Appris, À préciser : touche un niveau pour le donner à l’arrêt <b>sans quitter la séance</b>.",tg:inS(2,b=>{const a=q(".arret",b);return a?q(".lvrow",a):null}),ctx:T},
+  {t:"Déplacer un arrêt",x:"Le menu <b>« Déplacer vers… »</b> change l’arrêt de séance ; « Retirer de la séance N » le sort de la séance.",tg:inS(2,b=>{const a=q(".arret",b);return a?q(".mvrow",a):null}),ctx:T},
+  {t:"Réviser une séance",x:"<b>Voir ces arrêts dans ma liste</b> affiche les arrêts de la séance dans « Mes arrêts » ; <b>Quiz sur cette séance</b> ouvre le Quiz sur ces arrêts.",tg:inS(2,b=>{const x=q("[data-tdl]",b);return x?x.parentElement:null}),ctx:T},
+  {t:"Ce qui manque et ce qui est hors plaquette",x:"« Dans la plaquette mais pas dans ton application » liste les arrêts cités en TD que tu n’as pas encore ajoutés. « Hors plaquette » regroupe tes arrêts que la plaquette ne cite pas.",tg:()=>{const b=sBox(2)();const d=b&&q("details",b);if(d&&vis(d))return d;const h=qa("#viewTd > .box").find(x=>/^Hors plaquette/.test(norm((q("h2",x)||{}).textContent)));return h?q("h2",h):null},ctx:T,op:()=>{const b=sBox(2)();return b?qa("details",b).slice(0,1):[]}}
  ]},
  {id:"contrats",n:"Droit des contrats",d:"Articles, post-it, définitions et quiz de contrats.",steps:[
   {t:"Changer de matière",x:"Touche <b>« Droit des contrats »</b> : toute l’application passe sur cette matière, avec son propre cours, ses quiz et sa progression.",tg:'#mat [data-m="ctr"]',ctx:L},
-  {t:"Cinq rubriques",x:"<b>Séances</b>, <b>Articles</b>, <b>Définitions</b>, <b>Arrêts</b>, <b>Méthodes</b> : touche une rubrique pour changer de liste. L’onglet « Cours » remplace « Mes arrêts » ; les quiz, la progression et les frises existent aussi pour les contrats.",tg:"#ksub",ctx:KL},
+  {t:"Les onglets du cours",x:"« <b>Cours</b> » remplace « Mes arrêts ». « Quiz », « Progression » et « Frise » restent ; l’onglet « Séances » n’existe qu’en Droit administratif.",tg:"#nav",ctx:KL},
+  {t:"Cinq rubriques",x:"<b>Séances</b>, <b>Articles</b>, <b>Définitions</b>, <b>Arrêts</b>, <b>Méthodes</b> : touche une rubrique pour changer de liste. Le nombre d’éléments est indiqué.",tg:"#ksub",ctx:KL},
   {t:"Noté dans mon Code civil",x:"Sur chaque article, la case <b>« Noté code civil »</b> te permet de pointer les articles que tu as déjà annotés avec des post-it dans ton propre Code civil.",tg:()=>{const c=CARD();return c?q("label.annbox",c):null},ctx:KL},
+  {t:"Post-it et filtre",x:"La ligne du haut compte les articles notés. Le menu filtre par <b>couleur de post-it</b> ou « Hors Code civil », et « Voir seulement les non notés » isole ceux qu’il te reste à annoter. La légende associe chaque couleur à sa notion.",tg:"#annbar",ctx:KL},
+  {t:"Tirer au hasard",x:"Comme en Droit administratif, « À apprendre aujourd’hui » pioche au hasard ; ici, le menu permet de choisir le <b>type d’élément</b> : séances, articles, définitions, arrêts ou méthodes.",tg:"#today",ctx:KL},
+  {t:"Une carte d’article",x:"Chaque élément a sa carte : niveau, post-it, séance, résumé. « Définitions et arrêts liés » se déplie pour relire les définitions rattachées. Les boutons « Passer en… » changent le niveau ; « Modifier » ouvre l’édition.",tg:()=>CARD(),ctx:KL},
+  {t:"Quiz de contrats",x:"Cinq types : <b>QCM</b> ; <b>Vrai ou faux sur le texte</b> ; <b>Rappel libre</b> (retrouver le texte de mémoire) ; <b>Plan du Code civil</b> (dans quelle partie se trouve cet article ?) ; <b>Cartes à retourner</b>.",tg:lab("qmode"),ctx:KQ},
+  {t:"Progression des contrats",x:"Même principe qu’en Droit administratif : les éléments appris sur le total, la régularité, les points faibles, les révisions à faire et la date de l’examen.",tg:h2box("viewProg","Progression",true),ctx:KP},
+  {t:"Trois frises",x:"<b>Arrêts par thème</b>, <b>Termes et arrêts</b> et <b>Plan du Code civil</b> : trois façons de parcourir le cours.",tg:"#frcsw",ctx:KF}
  ]},
  {id:"sauvegarde",n:"Sauvegarde et compte",d:"Exporter, importer, lier un fichier, code confidentiel.",steps:[
-  {t:"Exporter et importer",x:"<b>Exporter ma liste</b> télécharge un fichier avec tous tes arrêts et leurs niveaux : c’est ta sauvegarde. <b>Importer une liste</b> le recharge, par exemple sur un autre appareil.",tg:par("#exp"),ctx:L},
+  {t:"Exporter et importer",x:"<b>Exporter ma liste</b> télécharge un fichier avec tous tes arrêts et leurs niveaux : c’est ta sauvegarde. <b>Importer une liste</b> recharge un fichier exporté, par exemple sur un autre appareil.",tg:par("#exp"),ctx:L},
+  {t:"Le rappel de sauvegarde",x:"Cette ligne te rappelle <b>quand tu as exporté pour la dernière fois</b> (ou indique le dossier de sauvegarde automatique, selon la version de l’application).",tg:"#bkinfo",ctx:L},
+  {t:"Lier un fichier",x:"Sur Chrome, Edge ou Opera, « Lier un fichier » relie l’application à un fichier de ton ordinateur : elle y <b>écrit à chaque changement</b>. Choisis un nouveau nom la première fois.",tg:"#fsbox",ctx:L},
   {t:"Mon compte",x:"Le bouton <b>Compte</b> te permet de protéger ta session avec un <b>code confidentiel</b> (au moins 6 caractères). Tes arrêts et ta progression sont alors <b>synchronisés, chiffrés, sur tous tes appareils</b> : tu te connectes avec ton prénom, ton nom et ton code. Sans code, tes données restent sur cet appareil.",tg:"#acctbtn",ctx:L},
+  {t:"Bon à savoir",x:"Ton code <b>n’est jamais envoyé</b> et personne ne peut le récupérer : si tu l’oublies, la personne qui gère l’application peut seulement effacer ta copie en ligne. Dans la fenêtre « Compte », tu peux synchroniser, changer ton code, te déconnecter ou supprimer ta copie en ligne.",tg:"#acctbtn",ctx:L}
  ]}
  ];
+ /* Visite rapide : lancée à la première ouverture ; le détail se trouve dans le « ? », rangé par catégorie */
+ (function(){
+  const g=t=>{for(const p of PARTS){const s=p.steps.find(x=>x.t===t);if(s)return Object.assign({},s)}throw new Error("étape "+t)};
+  const w=g("Bienvenue dans Mes arrêts");
+  w.x="Cette application t’aide à <b>apprendre tes arrêts</b> : tu les ajoutes, tu les révises, tu t’entraînes avec des quiz et tu suis ta progression.<br><br><b>Besoin d’aide ?</b> Le bouton <b>« ? » en haut à droite</b> contient des explications détaillées, <b>rangées par catégorie</b> (ajouter, modifier, quiz, progression, séances, sauvegarde…). Cette visite ne modifie jamais tes données.";
+  const h=g("Les boutons du haut");h.t="Le point d’interrogation « ? »";
+  h.x="<b>Dès que tu as un doute, touche « ? »</b> : tu y trouves l’aide <b>rangée par catégorie</b> et tu peux relancer cette visite. Le bouton ◐ change le thème (clair ou sombre).";
+  const o=g("Les onglets");o.x="<b>Mes arrêts</b> : ta liste. <b>Quiz</b> : t’entraîner. <b>Progression</b> : suivre tes résultats. <b>Frise</b> : les arrêts par notion. <b>Séances</b> : tes arrêts selon les séances de TD. Tes changements s’enregistrent tout seuls.";
+  const a=g("Ajouter des arrêts");a.x="Écris <b>un arrêt par ligne</b> : juridiction, année, nom, puis « : » et la portée. Tu peux en coller plusieurs d’un coup ; ils arrivent en <b>Pas appris</b>.";
+  const c=g("Une carte par arrêt");c.x="Chaque arrêt a sa carte : la <b>portée</b> (la règle posée), ton <b>niveau</b> et des boutons pour le faire évoluer. « Fiche complète » déplie les faits et la solution.";
+  const qz=g("Préparer un quiz");qz.x="Choisis les séances, les couleurs (niveaux) et le type de quiz, puis « Commencer ». Aucune séance cochée = toutes.";
+  const pr=g("Ta progression");pr.x="Ici, tes arrêts appris sur le total, ta régularité et tes points faibles. Tu peux aussi y régler la date de ton examen.";
+  const ac=g("Mon compte");
+  PARTS.push({id:"rapide",n:"Visite rapide",d:"",hidden:true,steps:[w,h,o,a,c,qz,pr,ac]});
+ })();
  PARTS.forEach((p,i)=>{p.i=i;p.steps.forEach(s=>{s.part=p})});
 
  /* ====================================================================
@@ -5455,15 +5518,15 @@ let hooked=false;
   css();closeMenu();
   const s=state(),done=s.done||[];
   const m=document.createElement("div");m.id="tuMenu";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.setAttribute("aria-label","Tutoriel");
-  const total=PARTS.reduce((a,p)=>a+p.steps.length,0);
+  const total=0;
   m.innerHTML=`<div class="tuMbox"><div class="tuMtop"><h2>Tutoriel</h2><button type="button" class="btn ghost" id="tuMx">Fermer</button></div>
-<p class="mute" style="margin:0 0 4px">Toutes les fonctions de l’application, expliquées sur l’écran même : la zone concernée s’éclaire. La visite <b>ne modifie jamais tes données</b>.</p>
-<button type="button" class="btn tuGo" id="tuAll">${done.length?"Refaire la visite complète":"Lancer la visite complète"}</button>
-<div>${PARTS.map(p=>`<button type="button" class="tuItem${done.includes(p.id)?" ok":""}" data-tp="${p.id}"><span class="tuNum">${p.i+1}</span><span class="tuTx"><b>${esc(p.n)}</b><span>${esc(p.d)}</span></span>${done.includes(p.id)?'<span class="tuTick">✓ Vue</span>':""}</button>`).join("")}</div></div>`;
+<p class="mute" style="margin:0 0 4px">Une visite rapide, puis une aide détaillée par catégorie, expliquée sur l’écran même : la zone concernée s’éclaire. La visite <b>ne modifie jamais tes données</b>.</p>
+<button type="button" class="btn tuGo" id="tuAll">Refaire la visite rapide</button>
+<p class="mute" style="margin:10px 0 4px"><b>Aide par catégorie</b> : choisis un sujet.</p><div>${PARTS.filter(p=>!p.hidden).map(p=>`<button type="button" class="tuItem${done.includes(p.id)?" ok":""}" data-tp="${p.id}"><span class="tuNum">${p.i+1}</span><span class="tuTx"><b>${esc(p.n)}</b><span>${esc(p.d)}</span></span>${done.includes(p.id)?'<span class="tuTick">✓ Vue</span>':""}</button>`).join("")}</div></div>`;
   document.body.appendChild(m);
   m.addEventListener("click",e=>{if(e.target===m)closeMenu()});
   q("#tuMx",m).onclick=closeMenu;
-  q("#tuAll",m).onclick=()=>{closeMenu();run(PARTS.map(p=>p.id),{})};
+  q("#tuAll",m).onclick=()=>{closeMenu();run(["rapide"],{})};
   qa("[data-tp]",m).forEach(b=>b.onclick=()=>{closeMenu();run([b.dataset.tp],{back:true})});
   document.addEventListener("keydown",menuKey,true);
   try{q("#tuAll",m).focus({preventScroll:true})}catch(e){}
@@ -5505,7 +5568,7 @@ let hooked=false;
    if(q('[role="dialog"][id^="ma"]')||q("#maprof")||q("#maban"))return;
    if(!q("#list")||!q("#nav"))return;
    lsd(PEND);clearInterval(iv);
-   setTimeout(()=>{if(!R&&!J(LSK))run(PARTS.map(p=>p.id),{auto:true})},500);
+   setTimeout(()=>{if(!R&&!J(LSK))run(["rapide"],{auto:true})},500);
   },400);
  }
 
