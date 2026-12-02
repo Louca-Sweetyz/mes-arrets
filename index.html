@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="4ddffcb07f";
+ const BUILD="9b12d81ec0";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -4174,7 +4174,7 @@ ${REG?"":`<label for="maunlU">Adresse du registre (finit par /exec)</label><inpu
  }
 
  /* ---------- onglet « Utilisateurs » (visible seulement après déverrouillage) ---------- */
- let USR=null,USRB=[],USRERR="",USRAT=0,USRLOAD=false,USRQ="",USRNOTE="",BANARM="",RSARM="";
+ let USR=null,USRB=[],USRERR="",USRAT=0,USRLOAD=false,USRQ="",USRNOTE="",BANARM="",RSARM="",DLARM="";
  const fmtD=iso=>{try{return new Date(iso).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return iso}};
  const fmtDay=iso=>{try{return new Date(iso).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})}catch(e){return iso}};
  function ago(iso){
@@ -4222,6 +4222,19 @@ async function banDo(prenom,nom,on){
   USRNOTE=on?"Accès suspendu pour "+prenom+" "+nom+" : l’écran « Accès suspendu » s’affichera à la prochaine ouverture avec du réseau.":"Accès rendu à "+prenom+" "+nom+" : il sera effectif à la prochaine ouverture avec du réseau.";
   usrShow();
  }
+ async function dlDo(prenom,nom){
+  const a=jget(K.adm);if(!a)return;
+  USRERR="";DLARM="";USRNOTE="Suppression en cours…";usrShow();
+  let ok=false,r0=null;
+  try{
+   const r=await call(a.url,{a:"del",c:a.code,p:prenom,n:nom});
+   if(r&&r.ok){ok=true;r0=r}else USRERR=errTxt(r&&r.error);
+  }catch(e){USRERR=errTxt("")}
+  if(!ok){USRNOTE="";usrShow();return}
+  await usrLoad();
+  USRNOTE=prenom+" "+nom+" supprimé(e) du registre ("+(r0.appareils||0)+" appareil"+((r0.appareils||0)>1?"s":"")+(r0.compte?", copie en ligne effacée":"")+"). Ses données restent sur ses appareils ; si elle rouvre l’application, elle réapparaîtra : bannis-la pour l’en empêcher.";
+  usrShow();
+ }
  async function rsDo(prenom,nom){
   const a=jget(K.adm);if(!a)return;
   USRERR="";RSARM="";USRNOTE="Réinitialisation en cours…";usrShow();
@@ -4258,7 +4271,7 @@ ${USR&&list.length>6?`<label for="usrQ">Rechercher</label><input id="usrQ" type=
    :shown.map((p,pi)=>{
      const dev=[...new Set(p.devices)].join(", "),k=key(p),isOwn=ownKey&&k===ownKey;
      const act=isOwn?"":p.banni?`<button class="btn ghost" type="button" data-un="${pi}" style="flex:none;margin-top:8px">Réintégrer</button>`:BANARM===k?`<button class="btn" type="button" data-bn="${pi}" style="flex:none;margin-top:8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : bannir ${E(p.prenom)}</button>`:`<button class="btn ghost" type="button" data-bn="${pi}" style="flex:none;margin-top:8px">Bannir…</button>`;
-     return `<div class="box" style="margin-top:10px"><div style="font:700 1.1rem 'Bricolage Grotesque',system-ui,sans-serif">${E(p.prenom)} ${E(p.nom)}${p.banni?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--r,#c0392b);border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Accès suspendu</span>`:""}${p.compte?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--ink);opacity:.75;border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Session à code</span>`:""}</div><div style="margin-top:2px">Dernière ouverture : <b>${E(ago(p.derniere))}</b> <span class="mute">(${E(fmtD(p.derniere))})</span></div><div class="mute" style="font-size:.9rem">Première ouverture : ${E(fmtDay(p.premiere))} · ${p.ouvertures} ouverture${p.ouvertures>1?"s":""} · ${E(dev)} · version ${E([...p.versions].join(", "))}</div>${act}${p.compte&&!isOwn?(RSARM===k?`<button class="btn" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : effacer la copie en ligne</button>`:`<button class="btn ghost" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px">Code oublié : réinitialiser…</button>`):""}</div>`;
+     return `<div class="box" style="margin-top:10px"><div style="font:700 1.1rem 'Bricolage Grotesque',system-ui,sans-serif">${E(p.prenom)} ${E(p.nom)}${p.banni?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--r,#c0392b);border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Accès suspendu</span>`:""}${p.compte?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--ink);opacity:.75;border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Session à code</span>`:""}</div><div style="margin-top:2px">Dernière ouverture : <b>${E(ago(p.derniere))}</b> <span class="mute">(${E(fmtD(p.derniere))})</span></div><div class="mute" style="font-size:.9rem">Première ouverture : ${E(fmtDay(p.premiere))} · ${p.ouvertures} ouverture${p.ouvertures>1?"s":""} · ${E(dev)} · version ${E([...p.versions].join(", "))}</div>${act}${p.compte&&!isOwn?(RSARM===k?`<button class="btn" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : effacer la copie en ligne</button>`:`<button class="btn ghost" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px">Code oublié : réinitialiser…</button>`):""}${isOwn?"":(DLARM===k?`<button class="btn" type="button" data-dl="${pi}" style="flex:none;margin:8px 0 0 8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : supprimer ${E(p.prenom)}</button>`:`<button class="btn ghost" type="button" data-dl="${pi}" style="flex:none;margin:8px 0 0 8px">Supprimer…</button>`)}</div>`;
     }).join("");
   const foot=`<div class="box" style="margin-top:10px"><p class="mute" style="margin:0 0 8px;font-size:.88rem">Version de cette application : ${E(typeof APPV!=="undefined"?APPV:"")}${WEB?" · publiée : "+E(BUILD):""}</p><button class="btn ghost" type="button" id="usrOut">Fermer la session administrateur</button></div>`;
   v.innerHTML=head+banBox+body+foot;
@@ -4274,6 +4287,11 @@ ${USR&&list.length>6?`<label for="usrQ">Rechercher</label><input id="usrQ" type=
    const x=shown[+b.dataset.rs];if(!x)return;const k=key(x);
    if(RSARM===k){rsDo(x.prenom,x.nom);return}
    RSARM=k;usrShow();setTimeout(()=>{if(RSARM===k){RSARM="";usrShow()}},6000);
+  });
+  v.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{
+   const x=shown[+b.dataset.dl];if(!x)return;const k=key(x);
+   if(DLARM===k){dlDo(x.prenom,x.nom);return}
+   DLARM=k;usrShow();setTimeout(()=>{if(DLARM===k){DLARM="";usrShow()}},6000);
   });
   const sq=v.querySelector("#usrQ");if(sq){sq.oninput=()=>{USRQ=sq.value;const pos=sq.selectionStart;usrShow();const n=document.querySelector("#usrQ");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}}
   const cs=v.querySelector("#usrCsv");
