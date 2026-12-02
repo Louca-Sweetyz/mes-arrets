@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="edd9e32e0e";
+ const BUILD="6ac70562f1";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -4686,11 +4686,20 @@ let hooked=false;
   if(foreign){
    try{
     const bak={t:Date.now(),de:p.prenom+" "+(p.nom||""),kv:{}};
-    Object.keys(localStorage).filter(k=>/^(arrets|ctr_|seed20)/.test(k)&&k!==K.adm).forEach(k=>{bak.kv[k]=localStorage.getItem(k)});
-    try{localStorage.setItem("ma_bak_foreign",JSON.stringify(bak))}catch(e){}
-    Object.keys(localStorage).filter(k=>/^(arrets|ctr_|seed20)/.test(k)&&k!==K.adm).forEach(k=>localStorage.removeItem(k));
-    const S=window.MA_STARTER;
-    if(S&&S.items){localStorage.setItem("arrets",JSON.stringify(S.items));for(const k in (S.flags||{}))localStorage.setItem(k,S.flags[k])}
+    const mine=k=>/^(arrets|ctr_|seed20)/.test(k)&&k!==K.adm;
+    Object.keys(localStorage).filter(mine).forEach(k=>{bak.kv[k]=localStorage.getItem(k)});
+    try{localStorage.setItem("ma_bak_"+idn(p.prenom,p.nom||""),JSON.stringify(bak))}catch(e){}
+    Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));
+    /* si cette personne s'était déjà connectée ici, on récupère ses données mises de côté (elles seront fusionnées avec son compte) */
+    let back=null;const zk="ma_bak_"+idn(s.prenom,s.nom);
+    try{back=JSON.parse(localStorage.getItem(zk)||"null")}catch(e){}
+    if(back&&back.kv&&back.kv.arrets){
+     for(const k in back.kv){if(mine(k)&&k!=="arrets_profile"&&k!=="arrets_acc"&&k!=="arrets_acc_base"&&back.kv[k]!==null)localStorage.setItem(k,back.kv[k])}
+     try{localStorage.removeItem(zk)}catch(e){}
+    }else{
+     const S=window.MA_STARTER;
+     if(S&&S.items){localStorage.setItem("arrets",JSON.stringify(S.items));for(const k in (S.flags||{}))localStorage.setItem(k,S.flags[k])}
+    }
    }catch(e){}
    p=null;
   }
@@ -4811,6 +4820,13 @@ let hooked=false;
    clearTimeout(tm);on=false;fn();
   };
  }
+ async function flushPush(){
+  try{
+   for(let i=0;i<40&&running;i++)await new Promise(r=>setTimeout(r,200));
+   const r=await syncRun("push",{force:true});
+   return !!(r&&r.ok);
+  }catch(e){return false}
+ }
  function openAccount(){
   if(document.querySelector("#maacc")||document.querySelector("#maprof"))return;
   const p0=jget(K.prof);
@@ -4896,7 +4912,12 @@ let hooked=false;
     say(accMsg(r&&r.error==="occupe"?{error:"reseau"}:r),true);btn.disabled=false;
    };
    const out=box.querySelector("#accOut");
-   if(out)arm(out,"Confirmer : me déconnecter",()=>{ls.del(K.acc);ls.del(K.base);closeBar("accbar");refreshHead();msg="Déconnecté : tes données restent sur cet appareil, sans synchronisation.";bad=false;paint()});
+   if(out)arm(out,"Confirmer : me déconnecter",async()=>{
+    say("Envoi de tes dernières modifications…");
+    const fl=await flushPush();
+    ls.del(K.acc);ls.del(K.base);closeBar("accbar");refreshHead();
+    msg=fl?"Déconnecté : tes dernières modifications sont enregistrées en ligne ; tes données restent sur cet appareil.":"Déconnecté, mais tes toutes dernières modifications n’ont pas pu être envoyées (pas de réseau ?). Elles restent sur cet appareil : reconnecte-toi avec le même compte ici pour les envoyer.";
+    bad=!fl;paint()});
    const wipe=box.querySelector("#accWipe");
    if(wipe)arm(wipe,"Confirmer : tout effacer ici",()=>{
     try{Object.keys(localStorage).filter(k=>/^(arrets|ctr_|seed20)/.test(k)&&k!==K.adm).forEach(k=>localStorage.removeItem(k))}catch(e){}
