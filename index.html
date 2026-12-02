@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="6ac70562f1";
+ const BUILD="4ddffcb07f";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -4681,7 +4681,7 @@ let hooked=false;
   let p=jget(K.prof);
   /* les données présentes sur l'appareil appartiennent-elles à une autre personne ? Alors on ne les mélange jamais au compte :
      elles sont mises de côté (clé ma_bak_foreign) et l'appareil repart de la liste de départ + du compte. */
-  const idn=(a,b)=>(typeof nz==="function"?nz(a+" "+b):(a+" "+b).toLowerCase()).replace(/\s+/g," ").trim();
+  const idn=(a,b)=>(typeof nz==="function"?nz(a+" "+b):(a+" "+b).toLowerCase()).replace(/[^\p{L}\p{N}]+/gu," ").trim().split(" ").filter(Boolean).sort().join(" ");
   const foreign=!!(p&&p.prenom&&idn(p.prenom,p.nom||"")!==idn(s.prenom,s.nom));
   if(foreign){
    try{
@@ -4689,6 +4689,10 @@ let hooked=false;
     const mine=k=>/^(arrets|ctr_|seed20)/.test(k)&&k!==K.adm;
     Object.keys(localStorage).filter(mine).forEach(k=>{bak.kv[k]=localStorage.getItem(k)});
     try{localStorage.setItem("ma_bak_"+idn(p.prenom,p.nom||""),JSON.stringify(bak))}catch(e){}
+    try{   /* on ne garde que les 3 mises de côté les plus récentes (le stockage du navigateur est limité) */
+     const bs=Object.keys(localStorage).filter(k=>/^ma_bak_/.test(k)).map(k=>{let o=0;try{o=JSON.parse(localStorage.getItem(k)).t||0}catch(e){}return[k,o]}).sort((x,y)=>y[1]-x[1]);
+     bs.slice(3).forEach(x=>localStorage.removeItem(x[0]));
+    }catch(e){}
     Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));
     /* si cette personne s'était déjà connectée ici, on récupère ses données mises de côté (elles seront fusionnées avec son compte) */
     let back=null;const zk="ma_bak_"+idn(s.prenom,s.nom);
@@ -5636,6 +5640,20 @@ let hooked=false;
  /* Demande au navigateur de ne pas effacer les données du site (Safari et Chrome peuvent les purger s'il est peu utilisé). */
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  /* Dernière poussée vers le compte quand la page se ferme ou passe en arrière-plan : gérée par la synchronisation (tail26). */
+
+ /* Deux onglets ouverts sur la même session : l'un a modifié la liste, l'autre est périmé. On le signale. */
+ try{
+  window.addEventListener("storage",e=>{
+   if(e.storageArea!==window.localStorage||e.key!=="arrets"||!e.newValue)return;
+   if(document.querySelector("#mastale"))return;
+   const d=document.createElement("div");d.id="mastale";d.setAttribute("role","status");
+   d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99990;background:#1b2433;color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:600 .95rem system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35)";
+   d.innerHTML='<span style="flex:1 1 200px">Ta session a été modifiée dans un autre onglet. Recharge celui-ci pour ne rien écraser.</span>';
+   const b=document.createElement("button");b.type="button";b.textContent="Recharger";b.style.cssText="padding:8px 14px;border-radius:8px;border:0;font-weight:700;cursor:pointer";b.onclick=()=>location.reload();
+   const x=document.createElement("button");x.type="button";x.textContent="Plus tard";x.style.cssText="padding:8px 14px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer";x.onclick=()=>d.remove();
+   d.appendChild(b);d.appendChild(x);document.body.appendChild(d);
+  });
+ }catch(e){}
  window.__maSave={rec:()=>Object.keys(H).length};
 })();
 
