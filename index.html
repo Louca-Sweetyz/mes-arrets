@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="92fecec488";
+ const BUILD="edd9e32e0e";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -4678,13 +4678,29 @@ let hooked=false;
   const kd=await derive(code,s.salt);
   let g;try{g=await call(REG,{a:"acc_get",p:s.prenom,n:s.nom,x:kd.auth})}catch(e){return{ok:false,error:"reseau"}}
   if(!g||!g.ok)return g||{ok:false,error:"reseau"};
-  const p=jget(K.prof);
+  let p=jget(K.prof);
+  /* les données présentes sur l'appareil appartiennent-elles à une autre personne ? Alors on ne les mélange jamais au compte :
+     elles sont mises de côté (clé ma_bak_foreign) et l'appareil repart de la liste de départ + du compte. */
+  const idn=(a,b)=>(typeof nz==="function"?nz(a+" "+b):(a+" "+b).toLowerCase()).replace(/\s+/g," ").trim();
+  const foreign=!!(p&&p.prenom&&idn(p.prenom,p.nom||"")!==idn(s.prenom,s.nom));
+  if(foreign){
+   try{
+    const bak={t:Date.now(),de:p.prenom+" "+(p.nom||""),kv:{}};
+    Object.keys(localStorage).filter(k=>/^(arrets|ctr_|seed20)/.test(k)&&k!==K.adm).forEach(k=>{bak.kv[k]=localStorage.getItem(k)});
+    try{localStorage.setItem("ma_bak_foreign",JSON.stringify(bak))}catch(e){}
+    Object.keys(localStorage).filter(k=>/^(arrets|ctr_|seed20)/.test(k)&&k!==K.adm).forEach(k=>localStorage.removeItem(k));
+    const S=window.MA_STARTER;
+    if(S&&S.items){localStorage.setItem("arrets",JSON.stringify(S.items));for(const k in (S.flags||{}))localStorage.setItem(k,S.flags[k])}
+   }catch(e){}
+   p=null;
+  }
   if(!p||!p.prenom)newProfile(s.prenom,s.nom);
   else{p.prenom=s.prenom;p.nom=s.nom;p.synced=0;ls.set(K.prof,JSON.stringify(p))}
   accSave({p:s.prenom,n:s.nom,salt:s.salt,auth:kd.auth,enc:kd.enc,rev:null,made:Date.now()});
   ls.del("arrets_acc_lost");
   saveBase({ids:[],kv:{},dead:{},sig:""});
   const r=await syncRun("login",{force:true});
+  if(foreign&&!(r&&r.applied)&&!(r&&r.error==="format")){reloadNow();return{ok:true,applied:true}}
   if(r&&r.error==="format"){ls.del(K.acc);ls.del(K.base);return{ok:false,error:"format"}}
   return{ok:true,applied:!!(r&&r.applied)};
  }
@@ -4723,7 +4739,7 @@ let hooked=false;
     }else{
      hp.textContent="Retrouve ta session sur cet appareil avec le prénom, le nom et le code que tu as choisis.";
      kl.textContent="Code confidentiel";k2w.hidden=true;ki.autocomplete="current-password";
-     kh.textContent="Les données déjà présentes sur cet appareil seront fusionnées avec celles de ton compte.";
+     kh.textContent="Tes données déjà présentes sur cet appareil sont fusionnées avec celles de ton compte ; celles d’une autre personne sont mises de côté, jamais mélangées.";
     }
     label();
    };
