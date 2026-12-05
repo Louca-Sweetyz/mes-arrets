@@ -3419,8 +3419,6 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
    const a=A.find(x=>!x.kind&&x.nom===h.textContent);if(!a)return;
    const c=classOf(a);
    const m=n.querySelector(".meta");
-   const html=`<div class="meta frcls" style="font-size:.85rem">${E(c.n)} › ${E(c.s)}</div>`;
-   if(m)m.insertAdjacentHTML("afterend",html);else h.insertAdjacentHTML("afterend",html);
   });
  }
 
@@ -5070,7 +5068,7 @@ let hooked=false;
   {t:"Chercher",x:"Tape un nom, une année ou un mot de la portée pour <b>filtrer la liste</b>. Le menu juste dessous limite l’affichage à une notion du cours.",tg:dts("#sq","#stag"),ctx:L},
   {t:"Filtrer par niveau",x:"Touche un niveau pour n’afficher que les arrêts <b>Pas appris</b>, <b>Moyennement</b>, <b>Appris</b> ou <b>À préciser</b>. Le nombre entre parenthèses indique combien il y en a.",tg:"#filters",ctx:L},
   {t:"Nombre et ordre",x:"Le compteur indique combien d’arrêts s’affichent. Le bouton de droite <b>inverse l’ordre</b> : du plus ancien au plus récent, ou l’inverse.",tg:dts("#count","#order"),ctx:L},
-  {t:"Une carte par arrêt",x:"Chaque arrêt a sa carte : le nom, la juridiction, l’année, puis la <b>portée</b>, c’est-à-dire la règle posée par la décision. Si l’arrêt est classé dans la frise, sa notion apparaît sous le titre.",tg:()=>CARD(),ctx:L},
+  {t:"Une carte par arrêt",x:"Chaque arrêt a sa carte : le nom, la juridiction, l’année, puis la <b>portée</b>, c’est-à-dire la règle posée par la décision.",tg:()=>CARD(),ctx:L},
   {t:"Les pastilles",x:"Le badge indique ton <b>niveau</b> : Pas appris, Moyennement, Appris ou À préciser. « À revoir » apparaît quand un arrêt appris revient au programme ; « Point faible » quand tu le rates souvent.",tg:inCard(".badge"),ctx:L},
   {t:"Fiche complète",x:"Touche « Fiche complète » pour déplier les <b>faits</b>, le <b>problème de droit</b>, la <b>solution</b>, les <b>liens</b> et les <b>mots-clés</b> qui ont été renseignés.",tg:()=>{const c=CARD();return c?qa("details",c).filter(vis).slice(0,1):null},ctx:L,op:()=>{const c=CARD();return c?qa("details",c).slice(0,1):[]}},
   {t:"Les boutons de la carte",x:"<b>Je m’en souviens</b> passe l’arrêt en « Appris » et programme sa prochaine révision. Les boutons « Passer en… » choisissent un niveau directement. « Supprimer » demande une seconde touche pour confirmer.",tg:inCard(".acts"),ctx:L}
