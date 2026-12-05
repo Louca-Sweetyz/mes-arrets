@@ -6095,18 +6095,18 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
   ["auto","Automatique (suit l’appareil)",null],
   ["light","Clair",["#eef2f7","#2f6bff"]],
   ["dark","Sombre",["#0e1626","#6b95ff"]],
-  ["sepia","Sépia (lecture douce)",["#f4ecd8","#8a5a2b"]],
-  ["vert","Vert apaisant",["#e8f0e9","#2a7049"]],
-  ["nuit","Noir profond (écrans OLED)",["#000000","#7aa2ff"]],
-  ["contraste","Contraste élevé",["#ffffff","#0033cc"]]
+  ["sepia","Sépia doux",["#f1eadb","#9a6b3a"]],
+  ["vert","Sauge",["#e9eee6","#4d7a5e"]],
+  ["nuit","Ardoise (sombre doux)",["#1e222a","#8fa8d6"]],
+  ["contraste","Crème (peu éblouissant)",["#f3f0ea","#5b7aa8"]]
  ];
  const SIZES=[["1","Normal"],["1.12","Grand"],["1.25","Très grand"]];
  const st=document.createElement("style");
  st.textContent=`
-:root:root:root[data-theme="sepia"]{--bg:#f4ecd8;--card:#fbf5e6;--ink:#3b2f1e;--mute:#6b5a40;--line:#dccfb0;--acc:#8a5a2b;--acc-ink:#fff}
-:root:root:root[data-theme="vert"]{--bg:#e8f0e9;--card:#f6faf6;--ink:#1d3326;--mute:#52695a;--line:#cfdcd1;--acc:#2a7049;--acc-ink:#fff}
-:root:root:root[data-theme="nuit"]{--bg:#000;--card:#0d0d0d;--ink:#e6e6e6;--mute:#a0a0a0;--line:#2a2a2a;--acc:#7aa2ff;--acc-ink:#000}
-:root:root:root[data-theme="contraste"]{--bg:#fff;--card:#fff;--ink:#000;--mute:#2b2b2b;--line:#000;--acc:#03c;--acc-ink:#fff}
+:root:root:root[data-theme="sepia"]{--bg:#f1eadb;--card:#f7f1e3;--ink:#4a3f2e;--mute:#7a6c55;--line:#ddd2ba;--acc:#9a6b3a;--acc-ink:#fff}
+:root:root:root[data-theme="vert"]{--bg:#e9eee6;--card:#f3f6f1;--ink:#2f3f35;--mute:#66766b;--line:#d3dcd0;--acc:#4d7a5e;--acc-ink:#fff}
+:root:root:root[data-theme="nuit"]{--bg:#1e222a;--card:#272c36;--ink:#cfd5df;--mute:#8c95a5;--line:#353b48;--acc:#8fa8d6;--acc-ink:#1e222a}
+:root:root:root[data-theme="contraste"]{--bg:#f3f0ea;--card:#faf8f4;--ink:#3a3a3a;--mute:#75726b;--line:#e0dbd0;--acc:#5b7aa8;--acc-ink:#fff}
 :root{--fs:1}
 html{font-size:calc(100%*var(--fs))}
 body{font-size:calc(17px*var(--fs))}
@@ -6121,12 +6121,13 @@ body{font-size:calc(17px*var(--fs))}
 #thPanel .szs button[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 `;
  document.head.appendChild(st);
- function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");return{t:o.t||"auto",s:o.s||"1"}}catch(e){return{t:"auto",s:"1"}}}
+ function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");return{t:o.t||"auto",s:o.s||"1",b:o.b||100}}catch(e){return{t:"auto",s:"1",b:100}}}
  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
  function apply(o){
   const r=document.documentElement;
   if(!o.t||o.t==="auto")delete r.dataset.theme;else r.dataset.theme=o.t;
   r.style.setProperty("--fs",o.s||"1");
+  r.style.filter=(o.b&&o.b<100)?"brightness("+(o.b/100)+")":"";
   try{const m=document.querySelector('meta[name="theme-color"]');if(m){const bg=getComputedStyle(r).getPropertyValue("--bg").trim();if(bg)m.setAttribute("content",bg)}}catch(e){}
  }
  let cur=load();apply(cur);
@@ -6136,9 +6137,10 @@ body{font-size:calc(17px*var(--fs))}
  function open(){
   close();
   const p=document.createElement("div");p.id="thPanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Apparence");
-  p.innerHTML=`<h2>Couleurs</h2><div role="radiogroup" aria-label="Thème">${THEMES.map(([k,n,c])=>`<button type="button" class="thr" role="radio" data-t="${k}" aria-checked="${cur.t===k}"><span class="sw" style="background:${c?c[0]:"linear-gradient(135deg,#eef2f7 50%,#0e1626 50%)"}">${c?`<i style="background:${c[1]}"></i>`:""}</span><span>${n}</span></button>`).join("")}</div><h2 style="margin-top:10px">Taille du texte</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">A</span><input type="range" id="szr" min="80" max="160" step="5" value="${Math.round((parseFloat(cur.s)||1)*100)}" aria-label="Taille du texte" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.4rem">A</span><output id="szo" style="min-width:3.2em;text-align:right;font-size:.85rem">${Math.round((parseFloat(cur.s)||1)*100)} %</output></div>`;
+  p.innerHTML=`<h2>Couleurs</h2><div role="radiogroup" aria-label="Thème">${THEMES.map(([k,n,c])=>`<button type="button" class="thr" role="radio" data-t="${k}" aria-checked="${cur.t===k}"><span class="sw" style="background:${c?c[0]:"linear-gradient(135deg,#eef2f7 50%,#0e1626 50%)"}">${c?`<i style="background:${c[1]}"></i>`:""}</span><span>${n}</span></button>`).join("")}</div><h2 style="margin-top:10px">Taille du texte</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">A</span><input type="range" id="szr" min="80" max="160" step="5" value="${Math.round((parseFloat(cur.s)||1)*100)}" aria-label="Taille du texte" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.4rem">A</span><output id="szo" style="min-width:3.2em;text-align:right;font-size:.85rem">${Math.round((parseFloat(cur.s)||1)*100)} %</output></div><h2 style="margin-top:10px">Luminosité</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">☾</span><input type="range" id="brr" min="40" max="100" step="5" value="${cur.b||100}" aria-label="Luminosité de l’écran de l’application" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.2rem">☀</span><output id="bro" style="min-width:3.2em;text-align:right;font-size:.85rem">${cur.b||100} %</output></div>`;
   document.body.appendChild(p);
   p.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{cur.t=b.dataset.t;save(cur);apply(cur);p.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-checked",String(x===b)))});
+  const brr=p.querySelector("#brr"),bro=p.querySelector("#bro");if(brr)brr.oninput=()=>{cur.b=+brr.value;save(cur);apply(cur);if(bro)bro.textContent=brr.value+" %"};
   const szr=p.querySelector("#szr"),szo=p.querySelector("#szo");if(szr)szr.oninput=()=>{cur.s=String(szr.value/100);save(cur);apply(cur);if(szo)szo.textContent=szr.value+" %"};
   document.addEventListener("keydown",esc,true);document.addEventListener("pointerdown",out,true);
   const b=document.getElementById("theme");if(b)b.setAttribute("aria-expanded","true");
