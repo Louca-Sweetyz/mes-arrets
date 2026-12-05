@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="e228d2473c";
+ const BUILD="fb4b667bf3";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -4099,6 +4099,13 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
   const last=+ls.get(K.sent)||0;
   if(!p.synced||Date.now()-last>3600e3)sync(true);
   window.addEventListener("online",()=>{const q=jget(K.prof);if(q&&!q.synced)sync(true)});
+  /* Présence : tant que l’application est ouverte et visible, elle se signale toutes les 90 s (l’administrateur voit « en ligne ») */
+  if(!window.__maBeat){window.__maBeat=1;
+   let lastB=Date.now();
+   const beat=()=>{if(document.hidden||banOn())return;lastB=Date.now();sync(false)};
+   setInterval(beat,90e3);
+   document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastB>60e3)beat()});
+  }
  }
 
  /* ---------- accès suspendu (bannissement décidé par l’administrateur) ---------- */
@@ -4200,12 +4207,14 @@ ${REG?"":`<label for="maunlU">Adresse du registre (finit par /exec)</label><inpu
   const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
   return["Prénom","Nom","Première ouverture","Dernière ouverture","Ouvertures","Version","Appareil","Banni","Compte protégé"].map(q).join(";")+"\n"+list.map(u=>[u.prenom,u.nom,u.premiere,u.derniere,u.ouvertures,u.version,u.appareil,u.banni?"oui":"",u.compte?"oui":""].map(q).join(";")).join("\n");
  }
+ let USRSK=0;
+ if(!window.__maUsrAuto){window.__maUsrAuto=1;setInterval(()=>{try{const v=document.querySelector("#viewUsr");if(!v||v.hidden||document.hidden||USRLOAD||!jget(K.adm))return;const ae=document.activeElement;if(ae&&ae.id==="usrQ")return;if(BANARM||RSARM||DLARM)return;usrLoad()}catch(e){}},30e3)}
  async function usrLoad(){
   const a=jget(K.adm);if(!a)return;
   USRLOAD=true;USRERR="";USRNOTE="";usrShow();
   try{
    const r=await call(a.url,{a:"list",c:a.code});
-   if(r&&r.ok){USR=r.users||[];USRB=r.bans||[];USRAT=Date.now()}else USRERR=errTxt(r&&r.error);
+   if(r&&r.ok){USR=r.users||[];USRB=r.bans||[];USRAT=Date.now();try{const t=Date.parse(r.now);USRSK=isFinite(t)?t-Date.now():0}catch(e){USRSK=0}}else USRERR=errTxt(r&&r.error);
   }catch(e){USRERR=errTxt("")}
   USRLOAD=false;usrShow();
  }
@@ -4253,12 +4262,14 @@ function usrShow(){
   const a=jget(K.adm);
   if(!a){v.innerHTML=`<div class="box"><h2>Utilisateurs</h2><p>Session administrateur fermée.</p></div>`;return}
   const list=USR||[],ppl=people(list),now=Date.now();
+  const ONL=4*60e3,onl=p=>{const t=Date.parse(p.derniere);return isFinite(t)&&(now+USRSK-t)<ONL&&!p.banni};
+  const nOn=ppl.filter(onl).length;
   const act7=ppl.filter(p=>now-Date.parse(p.derniere)<7*864e5).length,act1=ppl.filter(p=>now-Date.parse(p.derniere)<864e5).length;
   const q=(typeof nz==="function"?nz(USRQ):USRQ.toLowerCase()).trim();
   const shown=q?ppl.filter(p=>(typeof nz==="function"?nz(p.prenom+" "+p.nom):(p.prenom+" "+p.nom).toLowerCase()).includes(q)):ppl;
   const head=`<div class="box"><h2>Utilisateurs de l’application</h2>
 <p class="mute" style="margin:6px 0 10px;font-size:.92rem">Visible uniquement sur cette session. Chaque personne a saisi son prénom et son nom à sa première ouverture ; ses arrêts et sa progression ne te sont jamais envoyés (une session à code n’existe en ligne que chiffrée, avec un code que tu ne connais pas).</p>
-${USR?`<p style="margin:0 0 10px"><b>${ppl.length} personne${ppl.length>1?"s":""}</b> · ${list.length} appareil${list.length>1?"s":""} · ${act1} active${act1>1?"s":""} aujourd’hui · ${act7} sur 7 jours${ppl.filter(p=>p.compte).length?` · <b>${ppl.filter(p=>p.compte).length}</b> avec un code`:""}${USRB.length?` · <b>${USRB.length}</b> accès suspendu${USRB.length>1?"s":""}`:""}</p>`:""}
+${USR?`<p style="margin:0 0 10px"><b>${ppl.length} personne${ppl.length>1?"s":""}</b> · <span style="color:${nOn?"#1f8a5b":"inherit"}"><b>${nOn}</b> en ligne</span> · ${list.length} appareil${list.length>1?"s":""} · ${act1} active${act1>1?"s":""} aujourd’hui · ${act7} sur 7 jours${ppl.filter(p=>p.compte).length?` · <b>${ppl.filter(p=>p.compte).length}</b> avec un code`:""}${USRB.length?` · <b>${USRB.length}</b> accès suspendu${USRB.length>1?"s":""}`:""}</p>`:""}
 <div class="row"><button class="btn" type="button" id="usrRef" ${USRLOAD?"disabled":""}>${USRLOAD?"Chargement…":"Actualiser"}</button><button class="btn ghost" type="button" id="usrCsv" ${list.length?"":"disabled"}>Copier en CSV</button></div>
 <p id="usrMsg" role="status" class="mute" style="margin:8px 0 0;min-height:1.3em;font-size:.88rem">${USRNOTE?E(USRNOTE):USRAT?"Actualisé à "+new Date(USRAT).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+".":""}</p>
 ${USRERR?`<p role="alert" style="color:var(--r);margin:6px 0 0">${E(USRERR)}</p>`:""}
@@ -4271,7 +4282,7 @@ ${USR&&list.length>6?`<label for="usrQ">Rechercher</label><input id="usrQ" type=
    :shown.map((p,pi)=>{
      const dev=[...new Set(p.devices)].join(", "),k=key(p),isOwn=ownKey&&k===ownKey;
      const act=isOwn?"":p.banni?`<button class="btn ghost" type="button" data-un="${pi}" style="flex:none;margin-top:8px">Réintégrer</button>`:BANARM===k?`<button class="btn" type="button" data-bn="${pi}" style="flex:none;margin-top:8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : bannir ${E(p.prenom)}</button>`:`<button class="btn ghost" type="button" data-bn="${pi}" style="flex:none;margin-top:8px">Bannir…</button>`;
-     return `<div class="box" style="margin-top:10px"><div style="font:700 1.1rem 'Bricolage Grotesque',system-ui,sans-serif">${E(p.prenom)} ${E(p.nom)}${p.banni?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--r,#c0392b);border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Accès suspendu</span>`:""}${p.compte?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--ink);opacity:.75;border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Session à code</span>`:""}</div><div style="margin-top:2px">Dernière ouverture : <b>${E(ago(p.derniere))}</b> <span class="mute">(${E(fmtD(p.derniere))})</span></div><div class="mute" style="font-size:.9rem">Première ouverture : ${E(fmtDay(p.premiere))} · ${p.ouvertures} ouverture${p.ouvertures>1?"s":""} · ${E(dev)} · version ${E([...p.versions].join(", "))}</div>${act}${p.compte&&!isOwn?(RSARM===k?`<button class="btn" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : effacer la copie en ligne</button>`:`<button class="btn ghost" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px">Code oublié : réinitialiser…</button>`):""}${isOwn?"":(DLARM===k?`<button class="btn" type="button" data-dl="${pi}" style="flex:none;margin:8px 0 0 8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : supprimer ${E(p.prenom)}</button>`:`<button class="btn ghost" type="button" data-dl="${pi}" style="flex:none;margin:8px 0 0 8px">Supprimer…</button>`)}</div>`;
+     return `<div class="box" style="margin-top:10px"><div style="font:700 1.1rem 'Bricolage Grotesque',system-ui,sans-serif"><span role="img" aria-label="${onl(p)?"En ligne":"Hors ligne"}" title="${onl(p)?"En ligne (actif ces 4 dernières minutes)":"Hors ligne"}" style="display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:middle;background:${onl(p)?"#1f8a5b":"#9aa3ad"};${onl(p)?"box-shadow:0 0 0 3px rgba(31,138,91,.25)":""}"></span>${E(p.prenom)} ${E(p.nom)}${p.banni?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--r,#c0392b);border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Accès suspendu</span>`:""}${p.compte?` <span style="font:700 .75rem system-ui,sans-serif;color:var(--ink);opacity:.75;border:1px solid currentColor;border-radius:999px;padding:2px 8px;vertical-align:middle">Session à code</span>`:""}</div><div style="margin-top:2px">${onl(p)?`<b style="color:#1f8a5b">En ligne</b> · `:""}Dernière connexion : <b>${E(ago(p.derniere))}</b> <span class="mute">(${E(fmtD(p.derniere))})</span></div><div class="mute" style="font-size:.9rem">Première ouverture : ${E(fmtDay(p.premiere))} · ${p.ouvertures} ouverture${p.ouvertures>1?"s":""} · ${E(dev)} · version ${E([...p.versions].join(", "))}</div>${act}${p.compte&&!isOwn?(RSARM===k?`<button class="btn" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : effacer la copie en ligne</button>`:`<button class="btn ghost" type="button" data-rs="${pi}" style="flex:none;margin:8px 0 0 8px">Code oublié : réinitialiser…</button>`):""}${isOwn?"":(DLARM===k?`<button class="btn" type="button" data-dl="${pi}" style="flex:none;margin:8px 0 0 8px;background:var(--r,#c0392b);border-color:var(--r,#c0392b)">Confirmer : supprimer ${E(p.prenom)}</button>`:`<button class="btn ghost" type="button" data-dl="${pi}" style="flex:none;margin:8px 0 0 8px">Supprimer…</button>`)}</div>`;
     }).join("");
   const foot=`<div class="box" style="margin-top:10px"><p class="mute" style="margin:0 0 8px;font-size:.88rem">Version de cette application : ${E(typeof APPV!=="undefined"?APPV:"")}${WEB?" · publiée : "+E(BUILD):""}</p><button class="btn ghost" type="button" id="usrOut">Fermer la session administrateur</button></div>`;
   v.innerHTML=head+banBox+body+foot;
