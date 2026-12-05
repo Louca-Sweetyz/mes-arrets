@@ -3419,7 +3419,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
    const a=A.find(x=>!x.kind&&x.nom===h.textContent);if(!a)return;
    const c=classOf(a);
    const m=n.querySelector(".meta");
-   const html=`<div class="meta frcls" style="font-size:.85rem">Frise : ${E(c.n)} › ${E(c.s)}</div>`;
+   const html=`<div class="meta frcls" style="font-size:.85rem">${E(c.n)} › ${E(c.s)}</div>`;
    if(m)m.insertAdjacentHTML("afterend",html);else h.insertAdjacentHTML("afterend",html);
   });
  }
