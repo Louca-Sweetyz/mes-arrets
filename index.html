@@ -6095,18 +6095,18 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
   ["auto","Automatique (suit l’appareil)",null],
   ["light","Clair",["#eef2f7","#2f6bff"]],
   ["dark","Sombre",["#0e1626","#6b95ff"]],
-  ["sepia","Sépia doux",["#f1eadb","#9a6b3a"]],
-  ["vert","Sauge",["#e9eee6","#4d7a5e"]],
-  ["nuit","Ardoise (sombre doux)",["#1e222a","#8fa8d6"]],
-  ["contraste","Crème (peu éblouissant)",["#f3f0ea","#5b7aa8"]]
+  ["foret","Forêt (sombre)",["#1a231e","#7fb08f"]],
+  ["cafe","Café (sombre)",["#241e1a","#c49a6c"]],
+  ["nuit","Ardoise (sombre)",["#1e222a","#8fa8d6"]],
+  ["minuit","Minuit (sombre)",["#191a2b","#9a97e0"]]
  ];
  const SIZES=[["1","Normal"],["1.12","Grand"],["1.25","Très grand"]];
  const st=document.createElement("style");
  st.textContent=`
-:root:root:root[data-theme="sepia"]{--bg:#f1eadb;--card:#f7f1e3;--ink:#4a3f2e;--mute:#7a6c55;--line:#ddd2ba;--acc:#9a6b3a;--acc-ink:#fff}
-:root:root:root[data-theme="vert"]{--bg:#e9eee6;--card:#f3f6f1;--ink:#2f3f35;--mute:#66766b;--line:#d3dcd0;--acc:#4d7a5e;--acc-ink:#fff}
 :root:root:root[data-theme="nuit"]{--bg:#1e222a;--card:#272c36;--ink:#cfd5df;--mute:#8c95a5;--line:#353b48;--acc:#8fa8d6;--acc-ink:#1e222a}
-:root:root:root[data-theme="contraste"]{--bg:#f3f0ea;--card:#faf8f4;--ink:#3a3a3a;--mute:#75726b;--line:#e0dbd0;--acc:#5b7aa8;--acc-ink:#fff}
+:root:root:root[data-theme="minuit"]{--bg:#191a2b;--card:#222439;--ink:#d0d1e6;--mute:#8d8fb0;--line:#33355a;--acc:#9a97e0;--acc-ink:#191a2b}
+:root:root:root[data-theme="foret"]{--bg:#1a231e;--card:#222d26;--ink:#cbd8cf;--mute:#8a9b90;--line:#304038;--acc:#7fb08f;--acc-ink:#1a231e}
+:root:root:root[data-theme="cafe"]{--bg:#241e1a;--card:#2e2722;--ink:#dbd0c4;--mute:#9b8e80;--line:#41372f;--acc:#c49a6c;--acc-ink:#241e1a}
 :root{--fs:1}
 html{font-size:calc(100%*var(--fs))}
 body{font-size:calc(17px*var(--fs))}
@@ -6116,6 +6116,11 @@ body{font-size:calc(17px*var(--fs))}
 #thPanel .thr[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 #thPanel .sw{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(128,128,128,.6);display:inline-block;position:relative}
 #thPanel .sw i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:1px solid rgba(128,128,128,.6)}
+#thPanel .thg{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 4px}
+#thPanel .thd{width:34px;height:34px;padding:0;margin:0;border-radius:50%;border:2px solid var(--line);cursor:pointer;position:relative;background:transparent}
+#thPanel .thd .sw{display:block;width:100%;height:100%;border:0}
+#thPanel .thd[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#thPanel .thn{font-size:.85rem;color:var(--mute);margin:4px 0 8px;min-height:1.2em}
 #thPanel .szs{display:flex;gap:6px;margin-top:4px}
 #thPanel .szs button{flex:1;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font:inherit;font-size:.9rem;cursor:pointer}
 #thPanel .szs button[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
@@ -6137,9 +6142,10 @@ body{font-size:calc(17px*var(--fs))}
  function open(){
   close();
   const p=document.createElement("div");p.id="thPanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Apparence");
-  p.innerHTML=`<h2>Couleurs</h2><div role="radiogroup" aria-label="Thème">${THEMES.map(([k,n,c])=>`<button type="button" class="thr" role="radio" data-t="${k}" aria-checked="${cur.t===k}"><span class="sw" style="background:${c?c[0]:"linear-gradient(135deg,#eef2f7 50%,#0e1626 50%)"}">${c?`<i style="background:${c[1]}"></i>`:""}</span><span>${n}</span></button>`).join("")}</div><h2 style="margin-top:10px">Taille du texte</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">A</span><input type="range" id="szr" min="80" max="160" step="5" value="${Math.round((parseFloat(cur.s)||1)*100)}" aria-label="Taille du texte" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.4rem">A</span><output id="szo" style="min-width:3.2em;text-align:right;font-size:.85rem">${Math.round((parseFloat(cur.s)||1)*100)} %</output></div><h2 style="margin-top:10px">Luminosité</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">☾</span><input type="range" id="brr" min="40" max="100" step="5" value="${cur.b||100}" aria-label="Luminosité de l’écran de l’application" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.2rem">☀</span><output id="bro" style="min-width:3.2em;text-align:right;font-size:.85rem">${cur.b||100} %</output></div>`;
+  p.innerHTML=`<h2>Couleurs</h2><div class="thg" role="radiogroup" aria-label="Thème">${THEMES.map(([k,n,c])=>`<button type="button" class="thd" role="radio" data-t="${k}" data-n="${n}" title="${n}" aria-label="${n}" aria-checked="${cur.t===k}"><span class="sw" style="background:${c?`linear-gradient(135deg,${c[0]} 55%,${c[1]} 55%)`:"linear-gradient(135deg,#eef2f7 50%,#0e1626 50%)"}"></span></button>`).join("")}</div><div class="thn" id="thn"></div><h2 style="margin-top:6px">Taille du texte</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">A</span><input type="range" id="szr" min="80" max="160" step="5" value="${Math.round((parseFloat(cur.s)||1)*100)}" aria-label="Taille du texte" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.4rem">A</span><output id="szo" style="min-width:3.2em;text-align:right;font-size:.85rem">${Math.round((parseFloat(cur.s)||1)*100)} %</output></div><h2 style="margin-top:10px">Luminosité</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">☾</span><input type="range" id="brr" min="40" max="100" step="5" value="${cur.b||100}" aria-label="Luminosité de l’écran de l’application" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.2rem">☀</span><output id="bro" style="min-width:3.2em;text-align:right;font-size:.85rem">${cur.b||100} %</output></div>`;
   document.body.appendChild(p);
-  p.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{cur.t=b.dataset.t;save(cur);apply(cur);p.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-checked",String(x===b)))});
+  const thn=p.querySelector("#thn"),cb=p.querySelector('[data-t][aria-checked="true"]');if(thn&&cb)thn.textContent=cb.dataset.n;
+  p.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{cur.t=b.dataset.t;save(cur);apply(cur);if(thn)thn.textContent=b.dataset.n;p.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-checked",String(x===b)))});
   const brr=p.querySelector("#brr"),bro=p.querySelector("#bro");if(brr)brr.oninput=()=>{cur.b=+brr.value;save(cur);apply(cur);if(bro)bro.textContent=brr.value+" %"};
   const szr=p.querySelector("#szr"),szo=p.querySelector("#szo");if(szr)szr.oninput=()=>{cur.s=String(szr.value/100);save(cur);apply(cur);if(szo)szo.textContent=szr.value+" %"};
   document.addEventListener("keydown",esc,true);document.addEventListener("pointerdown",out,true);
