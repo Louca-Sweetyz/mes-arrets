@@ -431,7 +431,7 @@ function ctrCard(a){
  return `<article class="arret l${a.lv}"><span class="badge">${LV[a.lv]}</span>${isDue(a)?' <span class="badge">À revoir</span>':''}${(a.ko||0)>=2&&(a.ko||0)>(a.ok||0)?' <span class="badge">Point faible</span>':''}
  <h3>${esc(a.nom)}</h3>${a.tags?`<div class="meta">${esc(a.tags)}</div>`:""}${isA&&a.titre?`<div class="meta">${esc(a.titre)}</div>`:""}${!isA&&(a.arts||[]).length?`<div class="meta">Articles : ${esc(a.arts.join(", "))}</div>`:""}
  ${body}
- <div class="acts">${isDue(a)&&!edit?`<button data-rv="${a.id}">Je m’en souviens</button><button data-rf="${a.id}">Oublié</button>`:""}${edit?`<button data-ps="${a.id}">Enregistrer</button><button data-pc="1">Annuler</button>`:`<button data-pe="${a.id}">Modifier</button>`}${LV.map((t,i)=>i!==a.lv?`<button data-s="${a.id}:${i}">Passer en « ${t} »</button>`:"").join("")}
+ <div class="acts">${isDue(a)&&!edit?`<button data-rv="${a.id}">Je m’en souviens</button>`:""}${edit?`<button data-ps="${a.id}">Enregistrer</button><button data-pc="1">Annuler</button>`:`<button data-pe="${a.id}">Modifier</button>`}${LV.map((t,i)=>i!==a.lv?`<button data-s="${a.id}:${i}">Passer en « ${t} »</button>`:"").join("")}
  <button class="sp" data-d="${a.id}">${pend===a.id?"Confirmer la suppression":"Supprimer"}</button></div></article>`;
 }
 function ctrAdd(){
@@ -689,7 +689,7 @@ function render(){
   <h3>${esc(a.nom)}</h3>
   <div class="meta">${esc(a.jur||"Juridiction non précisée")} · ${a.date?`<span class="yr">${fd(a.date)}</span>`:`<label style="display:inline;margin:0;color:inherit;font-size:inherit">Année inconnue : <input type="number" min="1500" max="2100" placeholder="AAAA" data-dt="${a.id}" style="width:90px;padding:2px 6px"></label>`}</div>
   ${ed===a.id?editForm(a):`${a.portee?`<p>${esc(a.portee)}</p>`:`<p style="font-style:italic;opacity:.9">Portée non renseignée.</p>`}${fiche(a)}`}
-  <div class="acts">${isDue(a)&&ed!==a.id?`<button data-rv="${a.id}">Je m’en souviens</button><button data-rf="${a.id}">Oublié</button>`:""}${ed===a.id?`<button data-ps="${a.id}">Enregistrer</button><button data-pc="1">Annuler</button>`:`<button data-pe="${a.id}">${a.portee?"Modifier la fiche":"Ajouter la portée"}</button>`}${LV.map((t,i)=>i!==a.lv?`<button data-s="${a.id}:${i}">Passer en « ${t} »</button>`:"").join("")}
+  <div class="acts">${isDue(a)&&ed!==a.id?`<button data-rv="${a.id}">Je m’en souviens</button>`:""}${ed===a.id?`<button data-ps="${a.id}">Enregistrer</button><button data-pc="1">Annuler</button>`:`<button data-pe="${a.id}">${a.portee?"Modifier la fiche":"Ajouter la portée"}</button>`}${LV.map((t,i)=>i!==a.lv?`<button data-s="${a.id}:${i}">Passer en « ${t} »</button>`:"").join("")}
   <button class="sp" data-d="${a.id}">${pend===a.id?"Confirmer la suppression":"Supprimer"}</button></div></article>`).join("")
   :`<div class="box empty mute">${A.length?"Aucun arrêt dans cette catégorie.":"Aucun arrêt pour l’instant. Ajoute le premier avec le formulaire ci-dessus."}</div>`;
  $("#list").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const[id,v]=b.dataset.s.split(":");const a=A.find(a=>a.id===id);setLevel(a,+v);render()});
@@ -1435,7 +1435,7 @@ ctrCard=function(a){
  return `<article class="arret l${a.lv}"><span class="badge">${LV[a.lv]}</span>${isDue(a)?' <span class="badge">À revoir</span>':''}${a.star?' <span class="badge">★ À savoir citer</span>':''}${(a.ko||0)>=2&&(a.ko||0)>(a.ok||0)?' <span class="badge">Point faible</span>':''}
  <h3>${esc(a.nom)}</h3>${meta?`<div class="meta">${meta}</div>`:""}${sc?`<div class="meta">${sc}</div>`:""}${a.tags&&!edit?`<div class="meta">${esc(a.tags)}</div>`:""}
  ${body}
- <div class="acts">${isDue(a)&&!edit?`<button data-rv="${a.id}">Je m’en souviens</button><button data-rf="${a.id}">Oublié</button>`:""}${edit?`<button data-ps="${a.id}">Enregistrer</button><button data-pc="1">Annuler</button>`:`<button data-pe="${a.id}">Modifier</button>`}${LV.map((t,i)=>i!==a.lv?`<button data-s="${a.id}:${i}">Passer en « ${t} »</button>`:"").join("")}
+ <div class="acts">${isDue(a)&&!edit?`<button data-rv="${a.id}">Je m’en souviens</button>`:""}${edit?`<button data-ps="${a.id}">Enregistrer</button><button data-pc="1">Annuler</button>`:`<button data-pe="${a.id}">Modifier</button>`}${LV.map((t,i)=>i!==a.lv?`<button data-s="${a.id}:${i}">Passer en « ${t} »</button>`:"").join("")}
  <button class="sp" data-d="${a.id}">${pend===a.id?"Confirmer la suppression":"Supprimer"}</button></div></article>`;
 };
 drawKsub=function(){
@@ -5073,7 +5073,7 @@ let hooked=false;
   {t:"Une carte par arrêt",x:"Chaque arrêt a sa carte : le nom, la juridiction, l’année, puis la <b>portée</b>, c’est-à-dire la règle posée par la décision. Si l’arrêt est classé dans la frise, sa notion apparaît sous le titre.",tg:()=>CARD(),ctx:L},
   {t:"Les pastilles",x:"Le badge indique ton <b>niveau</b> : Pas appris, Moyennement, Appris ou À préciser. « À revoir » apparaît quand un arrêt appris revient au programme ; « Point faible » quand tu le rates souvent.",tg:inCard(".badge"),ctx:L},
   {t:"Fiche complète",x:"Touche « Fiche complète » pour déplier les <b>faits</b>, le <b>problème de droit</b>, la <b>solution</b>, les <b>liens</b> et les <b>mots-clés</b> qui ont été renseignés.",tg:()=>{const c=CARD();return c?qa("details",c).filter(vis).slice(0,1):null},ctx:L,op:()=>{const c=CARD();return c?qa("details",c).slice(0,1):[]}},
-  {t:"Les boutons de la carte",x:"<b>Je m’en souviens</b> passe l’arrêt en « Appris » et programme sa prochaine révision ; <b>Oublié</b> le met en « Moyennement ». Les boutons « Passer en… » choisissent un niveau directement. « Supprimer » demande une seconde touche pour confirmer.",tg:inCard(".acts"),ctx:L}
+  {t:"Les boutons de la carte",x:"<b>Je m’en souviens</b> passe l’arrêt en « Appris » et programme sa prochaine révision. Les boutons « Passer en… » choisissent un niveau directement. « Supprimer » demande une seconde touche pour confirmer.",tg:inCard(".acts"),ctx:L}
  ]},
  {id:"modif",n:"Modifier une fiche",d:"Compléter ou corriger les informations d’un arrêt.",steps:[
   {t:"Modifier la fiche",x:"Ce bouton ouvre l’<b>édition de l’arrêt</b> : tu peux corriger ou compléter chaque information. (Dans cette visite, rien n’est enregistré.)",tg:inCard("[data-pe]"),ctx:L},
@@ -6101,7 +6101,6 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
   ["minuit","Minuit (sombre)",["#191a2b","#9a97e0"]]
  ];
  const SIZES=[["1","Normal"],["1.12","Grand"],["1.25","Très grand"]];
- const FONTS=[["defaut","Par défaut","'Source Sans 3',system-ui,sans-serif"],["lisible","Très lisible","'Atkinson Hyperlegible',Verdana,system-ui,sans-serif"],["classique","Classique","Georgia,'Times New Roman',serif"],["simple","Simple",'Verdana,Tahoma,system-ui,sans-serif'],["machine","Dactylo","'Courier New',ui-monospace,monospace"]];
  const st=document.createElement("style");
  st.textContent=`
 :root:root:root[data-theme="nuit"]{--bg:#1e222a;--card:#272c36;--ink:#cfd5df;--mute:#8c95a5;--line:#353b48;--acc:#8fa8d6;--acc-ink:#1e222a}
@@ -6117,11 +6116,6 @@ body{font-size:calc(17px*var(--fs))}
 #thPanel .thr[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 #thPanel .sw{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(128,128,128,.6);display:inline-block;position:relative}
 #thPanel .sw i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:1px solid rgba(128,128,128,.6)}
-html body{font-family:var(--ff,"Source Sans 3",system-ui,sans-serif)}
-html body button,html body input,html body select,html body textarea{font-family:inherit}
-#thPanel .fts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-#thPanel .fts button{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:.92rem;cursor:pointer}
-#thPanel .fts button[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 #thPanel .thg{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 4px}
 #thPanel .thd{width:34px;height:34px;padding:0;margin:0;border-radius:50%;border:2px solid var(--line);cursor:pointer;position:relative;background:transparent}
 #thPanel .thd .sw{display:block;width:100%;height:100%;border:0}
@@ -6132,13 +6126,12 @@ html body button,html body input,html body select,html body textarea{font-family
 #thPanel .szs button[aria-checked="true"]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 `;
  document.head.appendChild(st);
- function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");return{t:o.t||"auto",s:o.s||"1",b:o.b||100,f:o.f||"defaut"}}catch(e){return{t:"auto",s:"1",b:100,f:"defaut"}}}
+ function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");return{t:o.t||"auto",s:o.s||"1",b:o.b||100}}catch(e){return{t:"auto",s:"1",b:100}}}
  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
  function apply(o){
   const r=document.documentElement;
   if(!o.t||o.t==="auto")delete r.dataset.theme;else r.dataset.theme=o.t;
   r.style.setProperty("--fs",o.s||"1");
-  {const F=FONTS.find(x=>x[0]===(o.f||"defaut"))||FONTS[0];r.style.setProperty("--ff",F[2]);if(F[0]==="lisible"&&!document.getElementById("ffAtk")){const l=document.createElement("link");l.id="ffAtk";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap";document.head.appendChild(l)}}
   r.style.filter=(o.b&&o.b<100)?"brightness("+(o.b/100)+")":"";
   try{const m=document.querySelector('meta[name="theme-color"]');if(m){const bg=getComputedStyle(r).getPropertyValue("--bg").trim();if(bg)m.setAttribute("content",bg)}}catch(e){}
  }
@@ -6149,11 +6142,10 @@ html body button,html body input,html body select,html body textarea{font-family
  function open(){
   close();
   const p=document.createElement("div");p.id="thPanel";p.setAttribute("role","dialog");p.setAttribute("aria-label","Apparence");
-  p.innerHTML=`<h2>Couleurs</h2><div class="thg" role="radiogroup" aria-label="Thème">${THEMES.map(([k,n,c])=>`<button type="button" class="thd" role="radio" data-t="${k}" data-n="${n}" title="${n}" aria-label="${n}" aria-checked="${cur.t===k}"><span class="sw" style="background:${c?`linear-gradient(135deg,${c[0]} 55%,${c[1]} 55%)`:"linear-gradient(135deg,#eef2f7 50%,#0e1626 50%)"}"></span></button>`).join("")}</div><div class="thn" id="thn"></div><h2 style="margin-top:6px">Taille du texte</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">A</span><input type="range" id="szr" min="80" max="160" step="5" value="${Math.round((parseFloat(cur.s)||1)*100)}" aria-label="Taille du texte" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.4rem">A</span><output id="szo" style="min-width:3.2em;text-align:right;font-size:.85rem">${Math.round((parseFloat(cur.s)||1)*100)} %</output></div><h2 style="margin-top:10px">Police</h2><div class="fts" role="radiogroup" aria-label="Police">${FONTS.map(([k,n,f])=>`<button type="button" role="radio" data-f="${k}" aria-checked="${(cur.f||"defaut")===k}" style="font-family:${f}">${n}</button>`).join("")}</div><h2 style="margin-top:10px">Luminosité</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">☾</span><input type="range" id="brr" min="40" max="100" step="5" value="${cur.b||100}" aria-label="Luminosité de l’écran de l’application" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.2rem">☀</span><output id="bro" style="min-width:3.2em;text-align:right;font-size:.85rem">${cur.b||100} %</output></div>`;
+  p.innerHTML=`<h2>Couleurs</h2><div class="thg" role="radiogroup" aria-label="Thème">${THEMES.map(([k,n,c])=>`<button type="button" class="thd" role="radio" data-t="${k}" data-n="${n}" title="${n}" aria-label="${n}" aria-checked="${cur.t===k}"><span class="sw" style="background:${c?`linear-gradient(135deg,${c[0]} 55%,${c[1]} 55%)`:"linear-gradient(135deg,#eef2f7 50%,#0e1626 50%)"}"></span></button>`).join("")}</div><div class="thn" id="thn"></div><h2 style="margin-top:6px">Taille du texte</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">A</span><input type="range" id="szr" min="80" max="160" step="5" value="${Math.round((parseFloat(cur.s)||1)*100)}" aria-label="Taille du texte" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.4rem">A</span><output id="szo" style="min-width:3.2em;text-align:right;font-size:.85rem">${Math.round((parseFloat(cur.s)||1)*100)} %</output></div><h2 style="margin-top:10px">Luminosité</h2><div style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="font-size:.85rem">☾</span><input type="range" id="brr" min="40" max="100" step="5" value="${cur.b||100}" aria-label="Luminosité de l’écran de l’application" style="flex:1;accent-color:var(--acc)"><span aria-hidden="true" style="font-size:1.2rem">☀</span><output id="bro" style="min-width:3.2em;text-align:right;font-size:.85rem">${cur.b||100} %</output></div>`;
   document.body.appendChild(p);
   const thn=p.querySelector("#thn"),cb=p.querySelector('[data-t][aria-checked="true"]');if(thn&&cb)thn.textContent=cb.dataset.n;
   p.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{cur.t=b.dataset.t;save(cur);apply(cur);if(thn)thn.textContent=b.dataset.n;p.querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-checked",String(x===b)))});
-  p.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{cur.f=b.dataset.f;save(cur);apply(cur);p.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-checked",String(x===b)))});
   const brr=p.querySelector("#brr"),bro=p.querySelector("#bro");if(brr)brr.oninput=()=>{cur.b=+brr.value;save(cur);apply(cur);if(bro)bro.textContent=brr.value+" %"};
   const szr=p.querySelector("#szr"),szo=p.querySelector("#szo");if(szr)szr.oninput=()=>{cur.s=String(szr.value/100);save(cur);apply(cur);if(szo)szo.textContent=szr.value+" %"};
   document.addEventListener("keydown",esc,true);document.addEventListener("pointerdown",out,true);
