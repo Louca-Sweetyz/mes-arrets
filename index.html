@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="cdc276a1f7";
+ const BUILD="06d79716d1";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -7447,6 +7447,20 @@ body{font-size:calc(17px*var(--fs))}
  add();
  const _r43=render;render=function(){add();return _r43.apply(this,arguments)};
  try{if(!DEFN.some(m=>m.y==="2020"&&m.n==="Sceaux"))DEFN.push({n:"Sceaux",y:"2020",t:"police administrative,police spéciale",f:""})}catch(e){}
+})();
+/* Arrêts de la liste de l'étudiante absents de la base (import du 10 déc.) */
+(function(){
+ if(window.__tail44)return;window.__tail44=1;
+ const ADD=[{"lv": 0, "portee": "La grève des agents publics est interdite au nom de la continuité du service public.", "jur": "CE", "date": "1909", "id": "winkell1909", "nom": "Arrêt Winkell", "tags": "droit de grève, continuité du service public", "sc": "b6", "step": 0, "tv": 3, "u": 1796253840152}, {"lv": 0, "portee": "Le maire ne peut pas empiéter sur les compétences d'une police spéciale confiée à l'État.", "jur": "CE", "date": "2011", "id": "stdenis2011", "nom": "Arrêt Commune de Saint-Denis", "tags": "police générale, police spéciale", "sc": "c3", "step": 0, "tv": 3, "u": 1796253840156}, {"lv": 0, "portee": "La collecte de données personnelles doit respecter un contrôle de proportionnalité.", "jur": "CE", "date": "2011", "id": "apimage2011", "nom": "Arrêt Association pour la promotion de l'image", "tags": "proportionnalité, données personnelles", "sc": "c5", "step": 0, "tv": 3, "u": 1796253840160}, {"lv": 0, "portee": "Une personne publique peut intervenir sur un marché économique sous certaines conditions : compétence, intérêt public et respect de la concurrence.", "jur": "CE, Ass.", "date": "2006", "id": "ordreavocats2006", "nom": "Arrêt Ordre des avocats au barreau de Paris", "tags": "intervention économique des personnes publiques, concurrence", "sc": "b4", "step": 0, "tv": 3, "u": 1796253840166}, {"lv": 0, "portee": "Les agents publics doivent respecter le principe de neutralité religieuse dans leurs fonctions.", "jur": "CE, avis", "date": "2000", "id": "marteaux2000", "nom": "Avis Mlle Marteaux", "tags": "laïcité, neutralité du service public", "sc": "b7", "step": 0, "tv": 3, "u": 1796253840170}];
+ function add(){
+  try{
+   let n=0;
+   for(const o of ADD){if(A.some(x=>x.id===o.id))continue;A.push(JSON.parse(JSON.stringify(o)));n++}
+   if(n)save();
+  }catch(e){}
+ }
+ add();
+ const _r44=render;render=function(){add();return _r44.apply(this,arguments)};
 })();
 
 </script>
