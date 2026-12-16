@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="1a39cac388";
+ const BUILD="ccb82393aa";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -8361,29 +8361,32 @@ ${T.rev?`<div class="rA">${c.a}</div><div class="row"><button class="btn" type="
  const LD=()=>{try{return JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){return {}}};
  let LV=LD();const SV=()=>{try{localStorage.setItem(K,JSON.stringify(LV))}catch(e){}};
  const lv=f=>LV[f.id]>=0&&LV[f.id]<=2?LV[f.id]:0;
- const HL=["#fff176","#b9f6ca","#ffd1e8","#b3e5fc"];
+ const HL=["#efd96e","#b8dfc0","#eec3d5","#b9d6e8"];
  const fmt=(s,i)=>ES(s).replace(/\*\*(.+?)\*\*/g,(m,x)=>`<mark style="background:linear-gradient(transparent 45%,${HL[i%4]} 45%)">${x}</mark>`).replace(/\[\[([0-9\-]+)\]\]/g,(m,n)=>`<button type="button" class="fA" data-n="${n}">art. ${n}</button>`);
  const nav=document.querySelector("#nav");if(!nav||document.querySelector("#fichtab"))return;
  const css=document.createElement("style");
- css.textContent=`#viewFich .fGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0 0}
-#viewFich .fTile{text-align:left;border:3px solid var(--fc);background:#fffdf7;color:#1d2433;border-radius:10px;padding:12px;font:inherit;cursor:pointer;box-shadow:2px 3px 0 rgba(0,0,0,.15)}
+ css.textContent=`#viewFich{--fp:#f4f4f1;--fp1:#f5ecda;--fp2:#e6f0e8;--fl:#dce2ea;--fm:#e6b3bc;--fb:#fafaf8;--fy:#f2d65c}
+html[data-theme="dark"] #viewFich,html[data-theme="nuit"] #viewFich{--fp:#d9dadc;--fp1:#d9ceb6;--fp2:#c3d1c6;--fl:#c2c8d1;--fm:#c99aa2;--fb:#e4e5e7;--fy:#d9c157}
+@media (prefers-color-scheme:dark){html:not([data-theme]) #viewFich{--fp:#d9dadc;--fp1:#d9ceb6;--fp2:#c3d1c6;--fl:#c2c8d1;--fm:#c99aa2;--fb:#e4e5e7;--fy:#d9c157}}
+#viewFich .fGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0 0}
+#viewFich .fTile{text-align:left;border:3px solid var(--fc);background:var(--fp);color:#1d2433;border-radius:10px;padding:12px;font:inherit;cursor:pointer;box-shadow:2px 3px 0 rgba(0,0,0,.15)}
 #viewFich .fTile b{display:block;font-family:"Segoe Print","Bradley Hand","Noteworthy","Comic Sans MS",cursive;font-size:1rem;line-height:1.25}
 #viewFich .fTile small{display:block;margin-top:6px;color:#55606e;font-weight:600}
-#viewFich .fTile.l2{background:#eefaf2}#viewFich .fTile.l1{background:#fff7e6}
-#viewFich .paper{position:relative;margin:12px 0 0;padding:20px 18px 18px 26px;background:#fffdf7 repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#d9e4f0 29px,#d9e4f0 30px);border:7px solid var(--fc);border-radius:8px;color:#1d2433;box-shadow:3px 5px 0 rgba(0,0,0,.18);font-family:"Noteworthy","Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:15px;line-height:30px}
-#viewFich .paper:before{content:"";position:absolute;left:14px;top:0;bottom:0;border-left:2px solid #f3a9b9}
-#viewFich .bubble{display:inline-block;transform:rotate(-2deg);background:#ffe14d;border:3px solid #1d2433;border-radius:16px;padding:4px 14px;margin:0 0 10px;font-weight:900;font-size:1.35rem;line-height:1.3;color:var(--fc);text-transform:uppercase;letter-spacing:.03em;text-shadow:1px 1px 0 #1d2433;box-shadow:3px 3px 0 #1d2433}
+#viewFich .fTile.l2{background:var(--fp2)}#viewFich .fTile.l1{background:var(--fp1)}
+#viewFich .paper{position:relative;margin:12px 0 0;padding:20px 18px 18px 26px;background:var(--fp) repeating-linear-gradient(to bottom,transparent 0,transparent 29px,var(--fl) 29px,var(--fl) 30px);border:7px solid var(--fc);border-radius:8px;color:#1d2433;box-shadow:3px 5px 0 rgba(0,0,0,.18);font-family:"Noteworthy","Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:15px;line-height:30px}
+#viewFich .paper:before{content:"";position:absolute;left:14px;top:0;bottom:0;border-left:2px solid var(--fm)}
+#viewFich .bubble{display:inline-block;transform:rotate(-2deg);background:var(--fy);border:3px solid #1d2433;border-radius:16px;padding:4px 14px;margin:0 0 10px;font-weight:900;font-size:1.35rem;line-height:1.3;color:var(--fc);text-transform:uppercase;letter-spacing:.03em;text-shadow:1px 1px 0 #1d2433;box-shadow:3px 3px 0 #1d2433}
 #viewFich .paper h4{margin:12px 0 2px;font-size:1.12rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;line-height:30px}
 #viewFich .paper ul{margin:0;padding:0;list-style:none}
 #viewFich .paper li{padding-left:16px;position:relative}
 #viewFich .paper li:before{content:"•";position:absolute;left:2px;font-weight:900}
 #viewFich .paper mark{color:inherit;padding:0 1px;font-weight:700}
-#viewFich .fA,#viewFich .fArt button{display:inline-block;border:2px solid #1d2433;background:#fff;color:#1d2433;border-radius:6px;padding:0 6px;margin:0 2px;font:700 13px/22px system-ui,sans-serif;cursor:pointer}
+#viewFich .fA,#viewFich .fArt button{display:inline-block;border:2px solid #1d2433;background:var(--fb);color:#1d2433;border-radius:6px;padding:0 6px;margin:0 2px;font:700 13px/22px system-ui,sans-serif;cursor:pointer}
 #viewFich .fArt{margin:6px 0 4px;line-height:30px}
-#viewFich .fTxt{margin:6px 0;padding:8px 10px;border:2px dashed #1d2433;border-radius:8px;background:#fff;font:14px/1.5 system-ui,sans-serif}
+#viewFich .fTxt{margin:6px 0;padding:8px 10px;border:2px dashed #1d2433;border-radius:8px;background:var(--fb);font:14px/1.5 system-ui,sans-serif}
 #viewFich .hide li,#viewFich .hide .fArt{filter:blur(6px);cursor:pointer}
 #viewFich .eLv{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
-#viewFich .eLv button{flex:1 1 90px;border:2px solid #1d2433;background:#fff;color:#1d2433;border-radius:10px;padding:6px;font:700 14px system-ui,sans-serif;cursor:pointer}
+#viewFich .eLv button{flex:1 1 90px;border:2px solid #1d2433;background:var(--fb);color:#1d2433;border-radius:10px;padding:6px;font:700 14px system-ui,sans-serif;cursor:pointer}
 #viewFich .eLv button[aria-pressed=true]{background:#1d2433;color:#fff}
 #viewFich .ePr{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}#viewFich .ePr i{display:block;height:100%;background:#1f8a5b}
 @media (max-width:420px){#viewFich .paper{padding:16px 12px 14px 22px;font-size:14px}#viewFich .bubble{font-size:1.1rem}}`;
