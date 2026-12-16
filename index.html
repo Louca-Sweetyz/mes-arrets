@@ -4031,7 +4031,7 @@ window.INTRO_DATA=(window.INTRO_DATA||[]).concat([
  const CFG=window.MA_CONFIG||{};
  const REG=String(CFG.registry||"").trim();
  const WEB=!!window.MA_WEB;
- const BUILD="24e6f36c30";
+ const BUILD="1a39cac388";
  const K={prof:"arrets_profile",adm:"arrets_admin",sent:"arrets_reg_sent",ban:"arrets_ban",acc:"arrets_acc",base:"arrets_acc_base",news:"arrets_news8",pend:"arrets_tuto_pending"};
  const T0=Date.now();
  const MEM={};
@@ -8242,6 +8242,198 @@ ${T.rev?`<div class="rA">${c.a}</div><div class="row"><button class="btn" type="
   const ok=typeof MAT!=="undefined"&&MAT==="ctr";btn.hidden=!ok;
   if(!ok&&!view.hidden){view.hidden=true;const l=document.querySelector('#nav [data-v="list"]');if(l)l.click()}
   else if(!view.hidden)show();
+  return r;
+ };
+ try{render()}catch(e){}
+})();
+/* Onglet « Fiches » (mode Contrats) : fiches de révision illustrées, articles, formules à citer, pistes de commentaire */
+(function(){
+ if(window.__tail55)return;window.__tail55=1;
+ const ES=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ /* **x** = surligné ; [[1103]] = article cliquable */
+ const F=[
+ {id:"f-principes",t:"Le contrat et ses principes",c:"#e5338a",arts:["1101","1102","1103","1104"],s:[
+  ["Définition","#1aa3b8",["Art. 1101 : « accord de **volontés** entre deux ou plusieurs personnes destiné à **créer, modifier, transmettre ou éteindre des obligations** ».","Le contrat est un **acte juridique** (art. 1100-1), à distinguer du fait juridique (art. 1100-2)."]],
+  ["Les 3 principes directeurs","#e5338a",["**Liberté contractuelle** [[1102]] : liberté de contracter ou non, de choisir son cocontractant, de fixer le contenu et la forme, dans les limites de la loi et de l'**ordre public**.","**Force obligatoire** [[1103]] : les contrats légalement formés **tiennent lieu de loi** à ceux qui les ont faits.","**Bonne foi** [[1104]] : négociés, formés et exécutés de bonne foi ; disposition **d'ordre public**."]],
+  ["Contexte","#7cb342",["Ordonnance n° 2016-131 du **10 février 2016**, en vigueur le **1er octobre 2016**, ratifiée et modifiée par la loi n° 2018-287 du **20 avril 2018**.","Trois périodes : avant le 1er oct. 2016 / du 1er oct. 2016 au 1er oct. 2018 / après le 1er oct. 2018."]],
+  ["Phrases à citer","#7e57c2",["« **Pacta sunt servanda** » : les conventions doivent être respectées.","« **Qui dit contractuel dit juste** » (Alfred Fouillée) : idée de l'autonomie de la volonté.","« Entre le fort et le faible, entre le riche et le pauvre, entre le maître et le serviteur, c'est la liberté qui opprime et la loi qui affranchit » (Lacordaire) : justifie les règles protectrices."]],
+  ["Pour le commentaire","#ff8f00",["Les trois principes se répondent : **je suis libre** de contracter ; **si je contracte, je suis lié** ; de la négociation à l'exécution, **je dois être loyal**.","Une introduction de commentaire situe toujours le texte : ordonnance de 2016, loi de 2018, place dans le Code (livre III, titre III, sous-titre Ier)."]]]},
+ {id:"f-nego",t:"Les négociations",c:"#1aa3b8",arts:["1112","1112-2"],s:[
+  ["Le principe","#1aa3b8",["Art. 1112 al. 1 : l'initiative, le déroulement et la rupture des négociations sont **libres** mais doivent **impérativement** satisfaire aux exigences de la **bonne foi**.","Liberté de rompre = prolongement de la **liberté de ne pas contracter**."]],
+  ["La faute","#e5338a",["Rupture fautive : négociations **très avancées** (Com., 20 mars 1972), rupture **brutale**, sans **motif légitime**.","Responsabilité **extracontractuelle** (pas encore de contrat)."]],
+  ["Le préjudice","#7cb342",["Réparables : **frais engagés**, atteinte à l'image, perte de chance de conclure avec un tiers.","Exclus par l'art. 1112 al. 2 : la **perte des avantages attendus** du contrat non conclu et la **perte de chance** de les obtenir.","Consécration de **Manoukian** (Com., 26 nov. 2003)."]],
+  ["Formule à citer","#7e57c2",["Manoukian : « les circonstances constitutives d'une faute commise dans l'exercice du droit de rupture unilatérale des pourparlers précontractuels ne sont pas la cause du préjudice consistant dans la perte d'une chance de réaliser les gains que permettait d'espérer la conclusion du contrat ».","Confidentialité : art. 1112-2 (utilisation ou divulgation d'une information confidentielle obtenue pendant les négociations)."]],
+  ["Pour le commentaire","#ff8f00",["Plan de la correction (séance 2) : **I. Les principes directeurs** (A. liberté ; B. bonne foi) / **II. Le préjudice réparable** (A. réparation exclue ; B. réparation implicitement admise).","Critique : la règle protège la liberté de rompre mais laisse sans réparation celui qui a perdu l'espoir légitime du contrat."]]]},
+ {id:"f-avant",t:"Pacte de préférence et promesse",c:"#7cb342",arts:["1123","1124"],s:[
+  ["Pacte de préférence","#1aa3b8",["Art. 1123 : une partie s'engage à proposer **prioritairement** au bénéficiaire de traiter avec lui **si elle décide de contracter**.","Violation : **dommages et intérêts** ; **nullité ou substitution** si le tiers connaissait **le pacte et l'intention** du bénéficiaire de s'en prévaloir (conditions cumulatives).","**Action interrogatoire** (al. 3 et 4) : le tiers interroge le bénéficiaire par écrit."]],
+  ["Promesse unilatérale","#e5338a",["Art. 1124 : le promettant accorde au bénéficiaire le **droit d'opter** pour un contrat dont les éléments essentiels sont déterminés ; seul manque **le consentement du bénéficiaire**.","**La révocation pendant le délai d'option n'empêche pas la formation du contrat** (al. 2).","Contrat conclu avec un tiers qui **connaissait** la promesse : **nul** (al. 3)."]],
+  ["Évolution","#7cb342",["Avant : **Consorts Cruz** (Civ. 3e, 15 déc. 1993) : la rétractation empêchait la vente, seulement des dommages et intérêts.","2016 : art. 1124 al. 2 renverse la solution ; **revirement** pour les promesses antérieures (Civ. 3e, 23 juin 2021)."]],
+  ["Formules à citer","#7e57c2",["Ch. mixte, 26 mai 2006 : substitution possible « à la condition que ce tiers ait eu connaissance, lorsqu'il a contracté, de l'existence du pacte de préférence et de l'intention du bénéficiaire de s'en prévaloir ».","Cruz : « la levée d'option, postérieure à la rétractation de la promettante, excluait toute rencontre des volontés réciproques de vendre et d'acquérir »."]],
+  ["Ne pas confondre","#ff8f00",["Pacte : le promettant reste **libre de ne pas contracter**. Promesse : il a **déjà consenti** au contrat.","Indemnité d'immobilisation : contrepartie de l'exclusivité, acquise au promettant si l'option n'est pas levée."]]]},
+ {id:"f-offre",t:"Offre et acceptation",c:"#ff8f00",arts:["1113","1114","1115","1116","1117","1118","1120","1121"],s:[
+  ["L'offre","#1aa3b8",["Art. 1114 : **ferme et précise**, comprend les **éléments essentiels**, exprime la volonté d'être lié. Sinon : **invitation à entrer en négociation**.","Rétractation libre tant qu'elle **n'est pas parvenue** (1115) ; interdite pendant le **délai fixé ou raisonnable** (1116)."]],
+  ["Rétractation fautive","#e5338a",["Art. 1116 al. 2 et 3 : elle **empêche la conclusion** du contrat et engage la responsabilité **extracontractuelle**, sans compenser la perte des avantages attendus du contrat."]],
+  ["Caducité","#7cb342",["Art. 1117 : fin du délai, **incapacité ou décès de l'offrant**, **décès du destinataire** (ajout de 2018)."]],
+  ["L'acceptation","#7e57c2",["Art. 1118 : volonté d'être lié **dans les termes de l'offre** ; non conforme = **offre nouvelle**.","Art. 1120 : **le silence ne vaut pas acceptation**, sauf loi, usages, relations d'affaires, circonstances particulières (Req., 29 mars 1938).","Art. 1121 : **théorie de la réception** : conclu dès que l'acceptation parvient à l'offrant, au lieu où elle est parvenue."]],
+  ["Pour le commentaire","#ff8f00",["L'offre ouvre une « fenêtre temporelle » par laquelle il faut passer pour conclure.","Tension : **sécurité** du destinataire (maintien de l'offre) / **liberté** de l'offrant (rétractation)."]]]},
+ {id:"f-info",t:"Le devoir d'information",c:"#1aa3b8",arts:["1112-1","1137"],s:[
+  ["Conditions (art. 1112-1)","#1aa3b8",["Une partie **connaît** une information **dont l'importance est déterminante** pour le consentement de l'autre.","L'autre l'**ignore légitimement** ou **fait confiance** à son cocontractant.","Importance déterminante = **lien direct et nécessaire** avec le **contenu du contrat** ou la **qualité des parties** (al. 3)."]],
+  ["Limites","#e5338a",["**Pas sur l'estimation de la valeur** de la prestation (al. 2) : consécration de **Baldus** (Civ. 1re, 3 mai 2000).","Les parties **ne peuvent ni le limiter ni l'exclure** (al. 5)."]],
+  ["Preuve et sanction","#7cb342",["Celui qui prétend qu'une information lui était due le prouve ; l'autre prouve qu'il l'a fournie (al. 4).","Sanction : **responsabilité** + éventuellement **nullité** si vice du consentement (art. 1130 s.)."]],
+  ["Jurisprudence","#7e57c2",["Baldus : « aucune obligation d'information ne pesait sur l'acheteur » quant à la valeur des photographies.","Com., 14 mai 2025 (séance 3) : le lien direct et nécessaire et le caractère déterminant sont **deux critères distincts et cumulatifs**."]],
+  ["Pour le commentaire","#ff8f00",["Plan de la correction (séance 3) : **I. L'autonomie des conditions** (A. lien direct et nécessaire ; B. information déterminante) / **II. Une restriction du champ** (A. caractère déterminant ; B. ignorance légitime).","Distinguer devoir d'information (1112-1) et **réticence dolosive** (1137 al. 2) qui exige l'**intention de tromper**."]]]},
+ {id:"f-erreur",t:"L'erreur",c:"#e5338a",arts:["1130","1132","1133","1134","1135","1136"],s:[
+  ["Définition","#1aa3b8",["Fausse représentation de la réalité. Cause de nullité relative si elle est **déterminante** (1130), **excusable** (1132) et porte sur les **qualités essentielles** de la prestation ou du cocontractant."]],
+  ["Qualités essentielles","#e5338a",["Art. 1133 : celles **expressément ou tacitement convenues** et en considération desquelles les parties ont contracté (**conception subjective**).","L'erreur peut porter sur **sa propre prestation** : **Poussin** (Civ. 1re, 22 févr. 1978).","L'**aléa accepté** chasse l'erreur : **Fragonard** (Civ. 1re, 24 mars 1987)."]],
+  ["Erreurs indifférentes","#7cb342",["**Sur la valeur** (1136) ; **sur un simple motif** (1135), sauf s'il est entré **expressément** dans le champ contractuel ; **erreur inexcusable**.","Sur la personne : seulement dans les contrats **intuitu personae** (1134)."]],
+  ["Phrases utiles","#7e57c2",["« **Error communis facit jus** » (l'erreur commune fait le droit) : à ne pas confondre avec l'erreur vice du consentement.","L'erreur s'apprécie **au jour du contrat**, mais des éléments **postérieurs** peuvent la prouver (Civ. 1re, 13 déc. 1983, Poussin)."]],
+  ["Pièges","#ff8f00",["Erreur **obstacle** : pas de rencontre des volontés (sur la nature du contrat, l'objet) ; sanctionnée même inexcusable.","L'erreur **provoquée par un dol** est toujours excusable et sanctionnée même sur la valeur (1139)."]]]},
+ {id:"f-dol",t:"Le dol",c:"#7e57c2",arts:["1137","1138","1139"],s:[
+  ["Définition","#1aa3b8",["Art. 1137 : fait pour un contractant d'obtenir le consentement de l'autre par des **manœuvres** ou des **mensonges**.","Al. 2 : **dissimulation intentionnelle** d'une information dont il sait le caractère déterminant = **réticence dolosive**.","Al. 3 (2018) : ne constitue pas un dol le fait de ne pas révéler son **estimation de la valeur**."]],
+  ["Conditions","#e5338a",["Élément **matériel** (manœuvre, mensonge, silence) + élément **intentionnel** (volonté de tromper) + erreur **déterminante**.","Il doit émaner du **cocontractant**, de son représentant ou d'un **tiers complice** (1138).","**Bonus dolus** toléré / **malus dolus** sanctionné."]],
+  ["Effets","#7cb342",["**Nullité relative** + **dommages et intérêts** (responsabilité extracontractuelle).","Dol **principal** et dol **incident** : tous deux cause de nullité depuis 2016 (1130 : « conditions substantiellement différentes »)."]],
+  ["Jurisprudence et adage","#7e57c2",["**Vilgrain** (Com., 27 févr. 1996) : le dirigeant doit révéler la valeur aux associés (loyauté renforcée).","Com., 28 juin 2005 : le manquement au devoir d'information **ne suffit pas** ; il faut l'**intention** et l'erreur déterminante.","« **Fraus omnia corrumpit** » : la fraude corrompt tout."]],
+  ["Pour le commentaire","#ff8f00",["Tension entre **Baldus** (pas d'information sur la valeur) et **Vilgrain** : l'art. 1137 al. 3 remet-il en cause Vilgrain ? Débat doctrinal, jurisprudence non fixée (cours)."]]]},
+ {id:"f-violence",t:"La violence et l'abus de dépendance",c:"#e5338a",arts:["1140","1141","1142","1143"],s:[
+  ["Violence classique","#1aa3b8",["Art. 1140 : une partie s'engage sous la **pression d'une contrainte** qui lui inspire la crainte d'exposer sa personne, sa fortune ou celles de ses proches à un **mal considérable**.","La menace d'une **voie de droit** n'est pas une violence, sauf détournement ou avantage manifestement excessif (1141). Peut émaner d'un **tiers** (1142)."]],
+  ["Abus de dépendance (1143)","#e5338a",["1) un **état de dépendance** du cocontractant **à son égard** (précision de 2018) ;","2) un **abus** de cet état ;","3) un engagement qu'il n'aurait pas souscrit sans cette contrainte ;","4) un **avantage manifestement excessif**."]],
+  ["Formule à citer","#7e57c2",["Civ. 1re, 3 avr. 2002 (Bordas) : « seule l'exploitation abusive d'une situation de dépendance économique, faite pour tirer profit de la crainte d'un mal menaçant directement les intérêts légitimes de la personne, peut vicier de violence son consentement ».","Civ. 3e, 4 juin 2026 : la dépendance peut résulter d'un **état de vulnérabilité** connu du cocontractant."]],
+  ["Pour le commentaire","#ff8f00",["Plan de la correction (séance 4) : **I. La violence par abus d'un état de dépendance** (A. une violence sans menace ; B. l'abus) / **II. Un avantage manifestement excessif** (A. consentement vicié ; B. avantage excessif).","Accroche : « Nul consentement n'est absolument libre » ; on contracte presque toujours sous l'empire d'un besoin."]]]},
+ {id:"f-contenu",t:"Le contenu du contrat",c:"#1aa3b8",arts:["1128","1162","1163","1164","1165","1168","1169"],s:[
+  ["Conditions de validité","#1aa3b8",["Art. 1128 : **consentement**, **capacité**, **contenu licite et certain** (disparition de l'**objet** et de la **cause**)."]],
+  ["Licéité","#e5338a",["Art. 1162 : le contrat ne peut déroger à l'**ordre public** ni par ses **stipulations** ni par son **but**, connu ou non de toutes les parties."]],
+  ["Certitude et prix","#7cb342",["Art. 1163 : prestation **possible**, **déterminée ou déterminable**.","Prix fixé unilatéralement : **contrat cadre** (1164), **prestation de service** (1165) ; motivation en cas de contestation ; **abus** = dommages et intérêts, voire résolution.","Origine : **Ass. plén., 1er déc. 1995** (l'ancien art. 1129 n'est pas applicable à la détermination du prix)."]],
+  ["Équilibre","#7e57c2",["Art. 1168 : le défaut d'**équivalence** n'est pas une cause de nullité (**pas de lésion** en principe).","Art. 1169 : nullité si la contrepartie est **illusoire ou dérisoire** au moment de la formation (héritier de la **cause**)."]],
+  ["Pour le commentaire","#ff8f00",["La réforme a supprimé la cause mais en a conservé les **fonctions** (1162 but, 1169 contrepartie, 1170 obligation essentielle)."]]]},
+ {id:"f-clauses",t:"Obligation essentielle et déséquilibre significatif",c:"#7cb342",arts:["1170","1171","1110"],s:[
+  ["Art. 1170","#1aa3b8",["Toute clause qui **prive de sa substance l'obligation essentielle** du débiteur est **réputée non écrite**.","Codifie **Chronopost** (Com., 22 oct. 1996) et **Faurecia** (Com., 13 févr. 2007 et 29 juin 2010). S'applique à **tous les contrats**."]],
+  ["Art. 1171","#e5338a",["Dans un **contrat d'adhésion** (1110), toute clause **non négociable**, **déterminée à l'avance** par une partie, qui crée un **déséquilibre significatif** est **réputée non écrite**.","Ne porte ni sur **l'objet principal** ni sur **l'adéquation du prix**."]],
+  ["Articulation","#7cb342",["Inapplicable quand le **Code de commerce** (L. 442-1) s'applique : **Comuto** (Com., 13 mai 2026), même si l'action échoue.","Applicable entre professionnels hors Code de commerce : **Green Day** (Com., 26 janv. 2022, location financière).","Asymétrie **≠** déséquilibre ; réputé non écrit limité à la clause en cause."]],
+  ["Formules à citer","#7e57c2",["Chronopost : la clause limitative « qui contredisait la portée de l'engagement pris, devait être réputée non écrite ».","Faurecia II : « seule est réputée non écrite la clause limitative de réparation qui contredit la portée de l'obligation essentielle souscrite par le débiteur »."]],
+  ["Pour le commentaire","#ff8f00",["Plan de la correction (séance 5) : **I. L'applicabilité du droit commun aux contrats d'adhésion** / **II. L'application du déséquilibre significatif**.","Réputé non écrit : action **imprescriptible** (Civ. 3e, 19 nov. 2020)."]]]},
+ {id:"f-nullite",t:"La nullité et les autres sanctions",c:"#ff8f00",arts:["1178","1179","1180","1181","1182","1183","1184","1185","1186","1187"],s:[
+  ["Nullité","#1aa3b8",["Art. 1178 : prononcée par le **juge** (ou constatée d'un commun accord) ; le contrat annulé est **censé n'avoir jamais existé** ; **restitutions** (1352 s.) ; réparation possible.","**Absolue** : intérêt **général** ; toute personne intéressée + ministère public ; pas de confirmation (1179, 1180).","**Relative** : intérêt **privé** ; seule la partie protégée ; confirmation possible (1181)."]],
+  ["Régime","#e5338a",["Action : **5 ans** (art. 2224). **Exception de nullité perpétuelle** si le contrat n'a reçu **aucune exécution** (1185).","**Confirmation** (1182) ; **action interrogatoire** de **6 mois** (1183).","Nullité **partielle** si la clause n'était pas déterminante (1184)."]],
+  ["Autres sanctions","#7cb342",["**Réputé non écrit** : la clause disparaît, le contrat demeure (1170, 1171, 1231-5).","**Inopposabilité** : valable entre les parties, sans effet à l'égard des tiers.","**Caducité** (1186, 1187) : disparition d'un élément essentiel ; ensembles contractuels interdépendants."]],
+  ["Adages","#7e57c2",["« **Quod nullum est, nullum producit effectum** » : ce qui est nul ne produit aucun effet.","« **Nemo auditur propriam turpitudinem allegans** » : nul ne peut se prévaloir de sa propre turpitude.","« **Quae temporalia sunt ad agendum, perpetua sunt ad excipiendum** » : temporaire par voie d'action, perpétuel par voie d'exception."]]]},
+ {id:"f-fo",t:"Force obligatoire et imprévision",c:"#1aa3b8",arts:["1103","1193","1194","1195","1211","1212"],s:[
+  ["Principe","#1aa3b8",["Art. 1103 : les contrats légalement formés **tiennent lieu de loi** à ceux qui les ont faits.","Art. 1193 : modification ou révocation seulement par **consentement mutuel** ou **pour les causes que la loi autorise** (irrévocabilité, intangibilité)."]],
+  ["Exceptions légales","#e5338a",["Résiliation unilatérale du **contrat à durée indéterminée** avec préavis (1211) ; engagements perpétuels prohibés (1210).","**Imprévision** (1195) ; délais de grâce (1343-5) ; résolution par notification (1226)."]],
+  ["Imprévision (1195)","#7cb342",["Changement **imprévisible**, exécution **excessivement onéreuse**, risque **non accepté**.","Étapes : **renégociation** (on continue d'exécuter) → accord (résolution ou adaptation par le juge) → à défaut, le **juge révise ou met fin** au contrat.","Avant 2016 : refus, **Canal de Craponne** (Civ., 6 mars 1876) ; tempérament **Huard** (Com., 3 nov. 1992)."]],
+  ["Formule et adage","#7e57c2",["Canal de Craponne : « dans aucun cas, il n'appartient aux tribunaux, quelque équitable que puisse leur paraître leur décision, de prendre en considération le temps et les circonstances pour modifier les conventions des parties ».","« **Rebus sic stantibus** » : les choses demeurant en l'état."]],
+  ["Pour le commentaire","#ff8f00",["Plan de la correction (séance 6, art. 1193) : **I. L'interdiction de modifier ou révoquer unilatéralement** (A. irrévocabilité et intangibilité ; B. consentement mutuel) / **II. Le tempérament** (A. causes légales par le juge ; B. par une partie).","Art. 1195 est **supplétif** : les parties peuvent l'écarter."]]]},
+ {id:"f-bonnefoi",t:"La bonne foi dans l'exécution",c:"#7e57c2",arts:["1104","1194"],s:[
+  ["Principe","#1aa3b8",["Art. 1104 : les contrats doivent être **négociés, formés et exécutés de bonne foi** ; disposition d'**ordre public**.","Contenu : **loyauté**, **coopération** ; sanction de l'**usage déloyal d'une prérogative** contractuelle (Com., 5 juin 2024)."]],
+  ["Limite","#e5338a",["Le juge ne peut pas, au nom de la bonne foi, **réécrire** le contrat : **Les Maréchaux** (Com., 10 juill. 2007)."]],
+  ["Formule à citer","#7e57c2",["Les Maréchaux : « si la règle selon laquelle les conventions doivent être exécutées de bonne foi permet au juge de sanctionner l'usage déloyal d'une prérogative contractuelle, elle ne l'autorise pas à porter atteinte à la substance même des droits et obligations légalement convenus entre les parties »."]],
+  ["À retenir","#ff8f00",["La bonne foi **soutient** la force obligatoire, mais ne permet **jamais** au juge de modifier ce qui a été convenu (cours).","Art. 1194 : suites que donnent au contrat **l'équité, l'usage ou la loi** (forçage : obligation de sécurité, 1911)."]]]},
+ {id:"f-effetrel",t:"Effet relatif et opposabilité",c:"#e5338a",arts:["1199","1200","1240"],s:[
+  ["Principe","#1aa3b8",["Art. 1199 : le contrat ne crée d'obligations **qu'entre les parties** ; les tiers ne peuvent ni en demander l'exécution ni être contraints de l'exécuter.","Art. 1200 : les tiers doivent **respecter** la situation juridique créée par le contrat et peuvent **s'en prévaloir** (opposabilité)."]],
+  ["Le tiers victime","#e5338a",["**Boot Shop** (Ass. plén., 6 oct. 2006) : le tiers peut invoquer, sur le fondement **délictuel**, un manquement contractuel dès lors qu'il lui a causé un dommage.","**Sucrerie de Bois Rouge** (Ass. plén., 13 janv. 2020) : réaffirmation.","**Clamageran** (Com., 3 juill. 2024) et **Com., 17 déc. 2025** (séance 7) : le tiers peut se voir **opposer les conditions et limites** de la responsabilité contractuelle."]],
+  ["Chaînes de contrats","#7cb342",["Chaîne **translative** : action **contractuelle** (Ass. plén., 7 févr. 1986).","Chaîne **non translative** : action **délictuelle** : **Besse** (Ass. plén., 12 juill. 1991)."]],
+  ["Adage et formule","#7e57c2",["« **Res inter alios acta aliis neque nocere neque prodesse potest** » : ce qui a été convenu entre les uns ne peut nuire ni profiter aux autres.","Boot Shop : « le tiers à un contrat peut invoquer, sur le fondement de la responsabilité délictuelle, un manquement contractuel dès lors que ce manquement lui a causé un dommage »."]],
+  ["Pour le commentaire","#ff8f00",["Plan de la correction (séance 7) : **I. Une opposabilité renforcée du contrat au tiers** (A. étendue ; B. hybridation des régimes) / **II. Limites et perspectives** (A. difficultés pour le tiers ; B. régime en quête de clarification)."]]]},
+ {id:"f-tiers",t:"Porte-fort et stipulation pour autrui",c:"#7cb342",arts:["1203","1204","1205","1206","1209"],s:[
+  ["Porte-fort","#1aa3b8",["Art. 1204 : on promet **le fait d'un tiers**. Si le tiers s'exécute, le promettant est libéré ; sinon, **dommages et intérêts**.","Le tiers **n'est pas engagé** : exception seulement **apparente** à l'effet relatif (1203)."]],
+  ["Stipulation pour autrui","#e5338a",["Art. 1205 : le **stipulant** obtient du **promettant** une prestation au profit d'un **tiers bénéficiaire**.","**Droit direct** du bénéficiaire contre le promettant dès la stipulation (1206) ; révocable tant qu'il n'a pas **accepté**.","Exemple : **assurance-vie**. Véritable **exception** à l'effet relatif."]]]},
+ {id:"f-inex",t:"Les sanctions de l'inexécution",c:"#ff8f00",arts:["1217","1219","1220","1221","1222","1223","1344"],s:[
+  ["Le menu (art. 1217)","#1aa3b8",["Suspendre son obligation (**exception d'inexécution**) ; **exécution forcée** en nature ; **réduction du prix** ; **résolution** ; **réparation**.","Cumul possible des sanctions **compatibles** ; dommages et intérêts toujours possibles. Le créancier **choisit**."]],
+  ["Exception d'inexécution","#e5338a",["Art. 1219 : refus d'exécuter si l'inexécution de l'autre est **suffisamment grave**.","Art. 1220 : exception **pour risque** d'inexécution, si elle est **manifeste**, avec **notification**.","« **Exceptio non adimpleti contractus** »."]],
+  ["Exécution forcée","#7cb342",["Art. 1221 : après **mise en demeure**, sauf **impossibilité** ou **disproportion manifeste** entre le coût pour le débiteur **de bonne foi** et l'intérêt pour le créancier.","Art. 1222 : **faculté de remplacement**."]],
+  ["Réduction du prix","#7e57c2",["Art. 1223 : exécution **imparfaite** ; notification si le prix n'est pas payé, juge sinon."]],
+  ["Préalable","#ff8f00",["**Mise en demeure** (1344) : sommation, acte suffisant, ou seule exigibilité si le contrat le prévoit."]]]},
+ {id:"f-resol",t:"La résolution",c:"#1aa3b8",arts:["1224","1225","1226","1227","1228","1229","1230"],s:[
+  ["Trois voies (art. 1224)","#1aa3b8",["**Clause résolutoire** (1225) : vise les engagements concernés ; mise en demeure qui **mentionne la clause**.","**Notification** du créancier, **à ses risques et périls** (1226) : mise en demeure (sauf urgence), puis notification motivée ; contrôle du juge a posteriori.","**Judiciaire** (1227, 1228) : toujours possible ; le juge peut aussi ordonner l'exécution ou accorder un délai."]],
+  ["Gravité","#e5338a",["Notification et voie judiciaire : inexécution **suffisamment grave**. Clause : tout manquement visé suffit.","La clause ne joue pas en cas de **force majeure** (Civ. 3e, 17 févr. 2010)."]],
+  ["Effets (art. 1229)","#7cb342",["Met **fin** au contrat. **Restitutions intégrales** si les prestations n'avaient d'utilité qu'à exécution complète ; sinon **résiliation** (pas de restitution pour le passé).","Survivent : clauses de **règlement des différends**, **confidentialité**, **non-concurrence** (1230)."]]]},
+ {id:"f-fm",t:"La force majeure",c:"#e5338a",arts:["1218","1231-1","1351","1351-1"],s:[
+  ["Définition (art. 1218)","#1aa3b8",["Un événement **échappant au contrôle du débiteur** ;","qui **ne pouvait être raisonnablement prévu** lors de la **conclusion** du contrat ;","dont les effets **ne peuvent être évités par des mesures appropriées** ;","qui **empêche l'exécution**."]],
+  ["Effets","#e5338a",["Empêchement **temporaire** : **suspension**, sauf retard justifiant la résolution.","Empêchement **définitif** : **résolution de plein droit**, libération (1351, 1351-1).","**Exonération** de responsabilité (1231-1)."]],
+  ["Jurisprudence","#7cb342",["**Ass. plén., 14 avr. 2006** : la **maladie** du débiteur peut être un cas de force majeure (imprévisible et irrésistible).","Abandon de l'**extériorité** annoncé par le rapport au Président de la République, mais le texte exige l'**absence de contrôle**."]],
+  ["Pour le commentaire","#ff8f00",["Plan de la correction (séance 9) : **I. Un événement empêchant l'exécution** (A. hors contrôle et prévisions ; B. effets insurmontables) / **II. Le traitement gradué** (A. suspension ; B. résolution de plein droit).","Texte **supplétif** : les parties peuvent aménager la force majeure (clauses)."]]]},
+ {id:"f-resp",t:"La responsabilité contractuelle",c:"#7e57c2",arts:["1231","1231-1","1231-2","1231-3","1231-4","1231-5","1170"],s:[
+  ["Conditions","#1aa3b8",["**Inexécution** (faute), **dommage**, **lien de causalité** ; mise en demeure préalable sauf inexécution définitive (1231).","Obligation de **résultat** : l'absence de résultat suffit. De **moyens** : le créancier prouve le manque de diligence."]],
+  ["Réparation","#e5338a",["Perte subie et **gain manqué** (1231-2).","Seulement le dommage **prévisible** lors de la conclusion, sauf **faute lourde ou dolosive** (1231-3).","Toujours une suite **immédiate et directe** (1231-4).","Pas d'obligation de **minimiser** son dommage (Civ. 2e, 19 juin 2003)."]],
+  ["Clauses","#7cb342",["**Limitatives / exclusives** : valables, sauf faute lourde ou dolosive (Ch. mixte, 22 avr. 2005), obligation essentielle vidée (1170), consommateurs.","**Clause pénale** (1231-5) : forfait ; le juge peut la **modérer ou l'augmenter** si elle est **manifestement excessive ou dérisoire**."]],
+  ["Formules à citer","#7e57c2",["Faute lourde : négligence d'une extrême gravité **confinant au dol** et dénotant l'**inaptitude** du débiteur à l'accomplissement de sa mission (cours).","Faurecia II : « seule est réputée non écrite la clause limitative de réparation qui contredit la portée de l'obligation essentielle souscrite par le débiteur »."]]]}
+ ];
+ const K="fiches_lv";
+ const LD=()=>{try{return JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){return {}}};
+ let LV=LD();const SV=()=>{try{localStorage.setItem(K,JSON.stringify(LV))}catch(e){}};
+ const lv=f=>LV[f.id]>=0&&LV[f.id]<=2?LV[f.id]:0;
+ const HL=["#fff176","#b9f6ca","#ffd1e8","#b3e5fc"];
+ const fmt=(s,i)=>ES(s).replace(/\*\*(.+?)\*\*/g,(m,x)=>`<mark style="background:linear-gradient(transparent 45%,${HL[i%4]} 45%)">${x}</mark>`).replace(/\[\[([0-9\-]+)\]\]/g,(m,n)=>`<button type="button" class="fA" data-n="${n}">art. ${n}</button>`);
+ const nav=document.querySelector("#nav");if(!nav||document.querySelector("#fichtab"))return;
+ const css=document.createElement("style");
+ css.textContent=`#viewFich .fGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:10px 0 0}
+#viewFich .fTile{text-align:left;border:3px solid var(--fc);background:#fffdf7;color:#1d2433;border-radius:10px;padding:12px;font:inherit;cursor:pointer;box-shadow:2px 3px 0 rgba(0,0,0,.15)}
+#viewFich .fTile b{display:block;font-family:"Segoe Print","Bradley Hand","Noteworthy","Comic Sans MS",cursive;font-size:1rem;line-height:1.25}
+#viewFich .fTile small{display:block;margin-top:6px;color:#55606e;font-weight:600}
+#viewFich .fTile.l2{background:#eefaf2}#viewFich .fTile.l1{background:#fff7e6}
+#viewFich .paper{position:relative;margin:12px 0 0;padding:20px 18px 18px 26px;background:#fffdf7 repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#d9e4f0 29px,#d9e4f0 30px);border:7px solid var(--fc);border-radius:8px;color:#1d2433;box-shadow:3px 5px 0 rgba(0,0,0,.18);font-family:"Noteworthy","Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:15px;line-height:30px}
+#viewFich .paper:before{content:"";position:absolute;left:14px;top:0;bottom:0;border-left:2px solid #f3a9b9}
+#viewFich .bubble{display:inline-block;transform:rotate(-2deg);background:#ffe14d;border:3px solid #1d2433;border-radius:16px;padding:4px 14px;margin:0 0 10px;font-weight:900;font-size:1.35rem;line-height:1.3;color:var(--fc);text-transform:uppercase;letter-spacing:.03em;text-shadow:1px 1px 0 #1d2433;box-shadow:3px 3px 0 #1d2433}
+#viewFich .paper h4{margin:12px 0 2px;font-size:1.12rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;line-height:30px}
+#viewFich .paper ul{margin:0;padding:0;list-style:none}
+#viewFich .paper li{padding-left:16px;position:relative}
+#viewFich .paper li:before{content:"•";position:absolute;left:2px;font-weight:900}
+#viewFich .paper mark{color:inherit;padding:0 1px;font-weight:700}
+#viewFich .fA,#viewFich .fArt button{display:inline-block;border:2px solid #1d2433;background:#fff;color:#1d2433;border-radius:6px;padding:0 6px;margin:0 2px;font:700 13px/22px system-ui,sans-serif;cursor:pointer}
+#viewFich .fArt{margin:6px 0 4px;line-height:30px}
+#viewFich .fTxt{margin:6px 0;padding:8px 10px;border:2px dashed #1d2433;border-radius:8px;background:#fff;font:14px/1.5 system-ui,sans-serif}
+#viewFich .hide li,#viewFich .hide .fArt{filter:blur(6px);cursor:pointer}
+#viewFich .eLv{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+#viewFich .eLv button{flex:1 1 90px;border:2px solid #1d2433;background:#fff;color:#1d2433;border-radius:10px;padding:6px;font:700 14px system-ui,sans-serif;cursor:pointer}
+#viewFich .eLv button[aria-pressed=true]{background:#1d2433;color:#fff}
+#viewFich .ePr{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}#viewFich .ePr i{display:block;height:100%;background:#1f8a5b}
+@media (max-width:420px){#viewFich .paper{padding:16px 12px 14px 22px;font-size:14px}#viewFich .bubble{font-size:1.1rem}}`;
+ document.head.appendChild(css);
+ const btn=document.createElement("button");btn.id="fichtab";btn.setAttribute("role","tab");btn.setAttribute("aria-selected","false");btn.dataset.v="fich";btn.textContent="Fiches";btn.hidden=true;nav.appendChild(btn);
+ const view=document.createElement("div");view.id="viewFich";view.hidden=true;
+ const anchor=document.querySelector("#viewList");if(!anchor)return;anchor.parentNode.appendChild(view);
+ document.querySelectorAll("#nav button").forEach(b=>{if(b!==btn)b.addEventListener("click",()=>{view.hidden=true})});
+ const LVN=["Pas appris","Moyennement","Appris"];
+ let cur=null,hide=false,openArt=null;
+ const artTxt=n=>{const a=(typeof A!=="undefined"?A:[]).concat(typeof C!=="undefined"?C:[]).find(x=>x&&x.kind==="article"&&(x.num===n||String(x.num).startsWith(n+" ")));if(!a)return null;const m=String(a.md||"");const i=m.indexOf("## Texte officiel");return{titre:a.titre||"",p:a.portee||"",txt:i>=0?m.slice(i).split("\n").slice(1).filter(l=>l.startsWith("- ")).map(l=>l.slice(2)):[]}};
+ function show(){
+  if(view.hidden)return;
+  const y=window.scrollY;
+  if(!cur){
+   const ok=F.filter(f=>lv(f)===2).length,pct=Math.round(100*ok/F.length);
+   view.innerHTML=`<div class="box"><h2 style="margin:0">Fiches de révision</h2><p class="mute" style="margin:6px 0 0;font-size:.92rem">${F.length} fiches sur les notions clés : articles, formules d'arrêts à citer, adages et pistes pour le commentaire. <b>${ok}</b> sur ${F.length} apprises.</p><div class="ePr"><i style="width:${pct}%"></i></div></div><div class="fGrid">${F.map((f,i)=>`<button type="button" class="fTile l${lv(f)}" style="--fc:${f.c}" data-i="${i}"><b>${ES(f.t)}</b><small>${LVN[lv(f)]} · ${f.arts.length} articles</small></button>`).join("")}</div>`;
+   view.querySelectorAll(".fTile").forEach(b=>b.onclick=()=>{cur=F[+b.dataset.i];openArt=null;show();window.scrollTo(0,(view.getBoundingClientRect().top+window.scrollY)-10)});
+   return;
+  }
+  const f=cur,i=F.indexOf(f);
+  let h=`<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ghost" type="button" id="fBack">← Toutes les fiches</button><button class="btn ghost" type="button" id="fPrev" ${i?"":"disabled"}>Précédente</button><button class="btn ghost" type="button" id="fNext" ${i<F.length-1?"":"disabled"}>Suivante</button><button class="btn" type="button" id="fHide">${hide?"Tout afficher":"Me tester (cacher)"}</button></div>`;
+  h+=`<div class="paper${hide?" hide":""}" style="--fc:${f.c}"><div class="bubble">${ES(f.t)}</div>`;
+  h+=`<div class="fArt"><b style="font-family:system-ui,sans-serif;font-size:.8rem;letter-spacing:.05em">ARTICLES :</b> ${f.arts.map(n=>`<button type="button" class="fA" data-n="${n}">${n}</button>`).join("")}</div>`;
+  if(openArt){const t=artTxt(openArt);h+=`<div class="fTxt"><b>Article ${ES(openArt)}${t&&t.titre?" – "+ES(t.titre):""}</b>${t?(t.txt.length?t.txt.map(l=>`<p style="margin:6px 0 0">${ES(l)}</p>`).join(""):`<p style="margin:6px 0 0">${ES(t.p)}</p>`):"<p>Article non trouvé dans l'application.</p>"}</div>`}
+  f.s.forEach(([titre,col,items],k)=>{h+=`<h4 style="color:${col}">${ES(titre)}</h4><ul>${items.map(x=>`<li>${fmt(x,k)}</li>`).join("")}</ul>`});
+  h+=`<div class="eLv" role="group" aria-label="Niveau">${LVN.map((n,g)=>`<button type="button" data-g="${g}" aria-pressed="${lv(f)===g}">${n}</button>`).join("")}</div></div>`;
+  h+=`<p class="mute" style="margin:10px 0 0;font-size:.8rem">Articles : texte officiel (Légifrance). Formules d'arrêts et plans : d'après ton cours et tes corrections de TD. Adages et citations : formules classiques de la doctrine.</p>`;
+  view.innerHTML=h;
+  const g=id=>view.querySelector("#"+id);
+  g("fBack").onclick=()=>{cur=null;openArt=null;show()};
+  g("fPrev").onclick=()=>{if(i>0){cur=F[i-1];openArt=null;show()}};
+  g("fNext").onclick=()=>{if(i<F.length-1){cur=F[i+1];openArt=null;show()}};
+  g("fHide").onclick=()=>{hide=!hide;show()};
+  view.querySelectorAll(".fA").forEach(b=>b.onclick=e=>{e.stopPropagation();openArt=openArt===b.dataset.n?null:b.dataset.n;show()});
+  if(hide)view.querySelectorAll(".paper li,.paper .fArt").forEach(el=>el.addEventListener("click",()=>{el.style.filter="none"},{once:true}));
+  view.querySelectorAll(".eLv button").forEach(b=>b.onclick=()=>{LV[f.id]=+b.dataset.g;SV();show()});
+  window.scrollTo(0,y);
+ }
+ btn.onclick=()=>{
+  document.querySelectorAll("#nav button").forEach(x=>x.setAttribute("aria-selected",x===btn));
+  ["#viewList","#viewQuiz","#viewProg","#viewFr","#viewSyn","#viewTd","#viewUsr","#viewEss","#viewRef","#viewTxt","#viewCp","#viewCm","#viewPlan"].forEach(s=>{const e=document.querySelector(s);if(e)e.hidden=true});
+  view.hidden=false;cur=null;openArt=null;show();
+ };
+ const pt=document.querySelector("#plantab");if(pt)pt.addEventListener("click",()=>{view.hidden=true});
+ const r0=render;
+ render=function(){
+  const r=r0.apply(this,arguments);
+  const ok=typeof MAT!=="undefined"&&MAT==="ctr";btn.hidden=!ok;
+  if(!ok&&!view.hidden){view.hidden=true;const l=document.querySelector('#nav [data-v="list"]');if(l)l.click()}
   return r;
  };
  try{render()}catch(e){}
