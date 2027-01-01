@@ -1,6 +1,6 @@
 /* Mes arrêts : service worker.
    En ligne : dernière version. Réseau faible ou absent : la copie enregistrée s'affiche au bout de 2,5 s au plus. */
-const CACHE = "mes-arrets-v8";
+const CACHE = "mes-arrets-v9";
 const CORE = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
@@ -11,7 +11,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE && !k.startsWith("ma-voix-")).map((k) => caches.delete(k))))   /* la voix IA téléchargée est gardée */
       .then(() => self.clients.claim())
   );
 });
